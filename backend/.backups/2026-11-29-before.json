@@ -1,0 +1,1099 @@
+{
+ "takenAt": "2026-11-29T02:19:13.955Z",
+ "settings": [
+  {
+   "id": "global",
+   "unit_name": "Sao",
+   "unit_icon": "⭐",
+   "daily_cap": 50,
+   "weekly_cap": 250,
+   "cycle_days": 14,
+   "timezone": "Asia/Ho_Chi_Minh",
+   "group_labels": {
+    "red": "Gói Đồng hành",
+    "green": "Gói Duy trì",
+    "yellow": "Gói Cân bằng"
+   },
+   "updated_by": null,
+   "updated_at": "2026-11-20T10:37:57.811967+00:00",
+   "rest_cards_per_week": 2,
+   "streak_enabled": true,
+   "world3d_enabled": false
+  }
+ ],
+ "configs": [
+  {
+   "survey_id": "33b72245-18b1-48d6-9fec-4177819944c6",
+   "enabled": true,
+   "assessment_key": "pittsburgh-sleep-quality-index",
+   "assessment_name": "Pittsburgh Sleep Quality Index",
+   "scoring": {
+    "items": [
+     {
+      "key": "psqi_bedtime",
+      "question_id": "78dcd381-ce11-48c1-8247-6b37170b0299"
+     },
+     {
+      "key": "psqi_latency_min",
+      "question_id": "9787b99b-aea9-48ef-9f0d-3b4a3d4069e5"
+     },
+     {
+      "key": "psqi_waketime",
+      "question_id": "6e725b59-77d8-45db-96dc-1c03857166d1"
+     },
+     {
+      "key": "psqi_sleep_hours",
+      "question_id": "6fbbf8bb-11c0-433c-b42b-afcf199de045"
+     },
+     {
+      "key": "psqi_5a",
+      "choices": {
+       "Không có trong tháng vừa qua": "0",
+       "Ít hơn một lần một tuần": "1",
+       "Một đến hai lần một tuần": "2",
+       "Từ ba lần trở lên một tuần": "3"
+      },
+      "question_id": "a86e3c9c-e2e4-4dd7-82dc-bbf8d532c483"
+     },
+     {
+      "key": "psqi_5b",
+      "choices": {
+       "Không có trong tháng vừa qua": "0",
+       "Ít hơn một lần một tuần": "1",
+       "Một đến hai lần một tuần": "2",
+       "Từ ba lần trở lên một tuần": "3"
+      },
+      "question_id": "640ecd89-bf9b-47f5-afd1-7743fbb05d7c"
+     },
+     {
+      "key": "psqi_5c",
+      "choices": {
+       "Không có trong tháng vừa qua": "0",
+       "Ít hơn một lần một tuần": "1",
+       "Một đến hai lần một tuần": "2",
+       "Từ ba lần trở lên một tuần": "3"
+      },
+      "question_id": "a8e7d2fa-adaa-4217-a3e5-967582a901ee"
+     },
+     {
+      "key": "psqi_5d",
+      "choices": {
+       "Không có trong tháng vừa qua": "0",
+       "Ít hơn một lần một tuần": "1",
+       "Một đến hai lần một tuần": "2",
+       "Từ ba lần trở lên một tuần": "3"
+      },
+      "question_id": "25d0de98-25f8-47f5-af14-80a55405d128"
+     },
+     {
+      "key": "psqi_5e",
+      "choices": {
+       "Không có trong tháng vừa qua": "0",
+       "Ít hơn một lần một tuần": "1",
+       "Một đến hai lần một tuần": "2",
+       "Từ ba lần trở lên một tuần": "3"
+      },
+      "question_id": "1a1d0073-18fe-4a3a-84ea-20279f321aa3"
+     },
+     {
+      "key": "psqi_5f",
+      "choices": {
+       "Không có trong tháng vừa qua": "0",
+       "Ít hơn một lần một tuần": "1",
+       "Một đến hai lần một tuần": "2",
+       "Từ ba lần trở lên một tuần": "3"
+      },
+      "question_id": "efe29a1d-f33a-4540-9557-2c6915ca9750"
+     },
+     {
+      "key": "psqi_5g",
+      "choices": {
+       "Không có trong tháng vừa qua": "0",
+       "Ít hơn một lần một tuần": "1",
+       "Một đến hai lần một tuần": "2",
+       "Từ ba lần trở lên một tuần": "3"
+      },
+      "question_id": "05e903df-551f-44bc-b565-b1ebf26c5c03"
+     },
+     {
+      "key": "psqi_5h",
+      "choices": {
+       "Không có trong tháng vừa qua": "0",
+       "Ít hơn một lần một tuần": "1",
+       "Một đến hai lần một tuần": "2",
+       "Từ ba lần trở lên một tuần": "3"
+      },
+      "question_id": "e2cb0f35-1363-4a4a-97d1-716f1cee6ae9"
+     },
+     {
+      "key": "psqi_5i",
+      "choices": {
+       "Không có trong tháng vừa qua": "0",
+       "Ít hơn một lần một tuần": "1",
+       "Một đến hai lần một tuần": "2",
+       "Từ ba lần trở lên một tuần": "3"
+      },
+      "question_id": "eee19c52-f589-4868-a132-a5dfcea42a38"
+     },
+     {
+      "key": "psqi_quality",
+      "choices": {
+       "Kém": "2",
+       "Tốt": "1",
+       "Rất kém": "3",
+       "Rất tốt": "0"
+      },
+      "question_id": "b4a4a1e9-3099-477e-bb39-49f2d1678753"
+     },
+     {
+      "key": "psqi_medication",
+      "choices": {
+       "Không có trong tháng vừa qua": "0",
+       "Ít hơn một lần một tuần": "1",
+       "Một đến hai lần một tuần": "2",
+       "Từ ba lần trở lên một tuần": "3"
+      },
+      "question_id": "1a70c019-0589-48ad-8cde-8c6dc5b61c8e"
+     },
+     {
+      "key": "psqi_daytime_alert",
+      "choices": {
+       "Không có trong tháng vừa qua": "0",
+       "Ít hơn một lần một tuần": "1",
+       "Một đến hai lần một tuần": "2",
+       "Từ ba lần trở lên một tuần": "3"
+      },
+      "question_id": "092ccf05-5c44-4966-958b-2f3035bcee34"
+     },
+     {
+      "key": "psqi_enthusiasm",
+      "choices": {
+       "Không có vấn đề gì": "0",
+       "Một vấn đề rất lớn": "3",
+       "Một vấn đề rất nhỏ": "1",
+       "Có thể xem là một vấn đề tương đối": "2"
+      },
+      "question_id": "34c039f6-6d23-4e9d-85fc-0ae61db220c5"
+     },
+     {
+      "key": "psqi_5j",
+      "choices": {
+       "Không có trong tháng vừa qua": "0",
+       "Ít hơn một lần một tuần": "1",
+       "Một đến hai lần một tuần": "2",
+       "Từ ba lần trở lên một tuần": "3"
+      },
+      "question_id": "11155745-cd1f-467d-b094-3f4856e11cba"
+     }
+    ],
+    "method": "instrument",
+    "version": "1",
+    "snapshot": {
+     "max": 21,
+     "min": 0,
+     "method": "instrument",
+     "reverse": [],
+     "version": "1",
+     "itemCount": 18,
+     "instrument": "psqi"
+    },
+    "instrument": "psqi"
+   },
+   "scoring_fingerprint": "cc57f678d701cef8690b76829ee58a57a1eb95a9c27029c3d598bfae81ab711b",
+   "score_meaning": "Điểm tổng 0–21; điểm càng cao thì chất lượng giấc ngủ càng kém.",
+   "schedule": {
+    "graceDays": 7,
+    "maxSessions": null,
+    "intervalDays": null,
+    "upcomingDays": 3
+   },
+   "consent_text": "Tôi đồng ý để brainst0rm lưu kết quả các lần làm khảo sát này vào một hồ sơ theo dõi ẩn danh trên trình duyệt của tôi, nhằm so sánh điểm giữa các lần đo. Hồ sơ không chứa họ tên, email hay thông tin liên hệ. Tôi hiểu rằng: (1) việc tham gia là tự nguyện; (2) kết quả chỉ mô tả sự thay đổi của điểm số, không phải chẩn đoán hay lời khuyên chuyên môn; (3) tôi có thể xóa hồ sơ bất cứ lúc nào.\n\n[Mẫu tham khảo — cần được nhóm nghiên cứu và hội đồng đạo đức rà soát trước khi sử dụng.]",
+   "consent_version": 2,
+   "adult_attestation": true,
+   "updated_by": "f1096b39-8d1a-43eb-b371-39848e9b3f50",
+   "created_at": "2026-11-19T16:35:07.72102+00:00",
+   "updated_at": "2026-11-20T15:23:33.430443+00:00",
+   "bands": {
+    "range": [
+     0,
+     21
+    ],
+    "labels": [
+     "Không vấn đề",
+     "Hưng cảm nhẹ",
+     "Hưng cảm nặng"
+    ],
+    "cutoffs": [
+     5,
+     10
+    ],
+    "enabled": true,
+    "direction": "higher_worse",
+    "supportText": "Đây là nghiên cứu thuộc nhóm học sinh học tại THPT chuyên Lê Hồng Phong, Quận 5, thành phố Hồ Chí Minh",
+    "showToStudent": false
+   },
+   "rewards_enabled": true
+  },
+  {
+   "survey_id": "9730e62e-75a9-437d-9318-31ca878813ca",
+   "enabled": false,
+   "assessment_key": "hypomania-checklist",
+   "assessment_name": "Hypomania Checklist",
+   "scoring": {
+    "items": [
+     {
+      "key": "hcl_1",
+      "choices": {
+       "Sai": "false",
+       "Đúng": "true"
+      },
+      "question_id": "67956ba4-9448-4390-85da-a68339ed1df9"
+     },
+     {
+      "key": "hcl_2",
+      "choices": {
+       "Sai": "false",
+       "Đúng": "true"
+      },
+      "question_id": "86404c78-dd06-4f8a-877c-f40515fb4701"
+     },
+     {
+      "key": "hcl_3",
+      "choices": {
+       "Sai": "false",
+       "Đúng": "true"
+      },
+      "question_id": "777c4732-cede-4573-822b-c0c2c7bc7dd5"
+     },
+     {
+      "key": "hcl_4",
+      "choices": {
+       "Sai": "false",
+       "Đúng": "true"
+      },
+      "question_id": "5065246c-cf29-4836-926e-6c2a97fc3000"
+     },
+     {
+      "key": "hcl_5",
+      "choices": {
+       "Sai": "false",
+       "Đúng": "true"
+      },
+      "question_id": "2668347f-47d8-421d-8d8f-0cb0eb3b10d8"
+     },
+     {
+      "key": "hcl_6",
+      "choices": {
+       "Sai": "false",
+       "Đúng": "true"
+      },
+      "question_id": "66df935a-a989-4bd1-b7c0-08851bb20986"
+     },
+     {
+      "key": "hcl_7",
+      "choices": {
+       "Sai": "false",
+       "Đúng": "true"
+      },
+      "question_id": "9a0b20d1-44e4-45e3-a3d6-5519ffef00e0"
+     },
+     {
+      "key": "hcl_8",
+      "choices": {
+       "Sai": "false",
+       "Đúng": "true"
+      },
+      "question_id": "fc2825bd-f50b-4e0e-86ac-65ddebdef98e"
+     },
+     {
+      "key": "hcl_9",
+      "choices": {
+       "Sai": "false",
+       "Đúng": "true"
+      },
+      "question_id": "2692e386-ac0e-4012-9d2e-42ea3c56fdcd"
+     },
+     {
+      "key": "hcl_10",
+      "choices": {
+       "Sai": "false",
+       "Đúng": "true"
+      },
+      "question_id": "3f13c4bb-f232-4dcf-bd99-839de228f226"
+     },
+     {
+      "key": "hcl_11",
+      "choices": {
+       "Sai": "false",
+       "Đúng": "true"
+      },
+      "question_id": "293e518c-b6a2-4da4-94d1-569606fbee73"
+     },
+     {
+      "key": "hcl_12",
+      "choices": {
+       "Sai": "false",
+       "Đúng": "true"
+      },
+      "question_id": "f903fe3e-e282-4fc1-8a7a-939772bfabf7"
+     },
+     {
+      "key": "hcl_13",
+      "choices": {
+       "Sai": "false",
+       "Đúng": "true"
+      },
+      "question_id": "edbe301a-f475-462d-ae15-9b6c50b3d78b"
+     },
+     {
+      "key": "hcl_14",
+      "choices": {
+       "Sai": "false",
+       "Đúng": "true"
+      },
+      "question_id": "cb7b5695-f100-4807-9a13-f8be694397ad"
+     },
+     {
+      "key": "hcl_15",
+      "choices": {
+       "Sai": "false",
+       "Đúng": "true"
+      },
+      "question_id": "32fa4f2c-5a86-48de-b8ef-530fc692f569"
+     },
+     {
+      "key": "hcl_16",
+      "choices": {
+       "Sai": "false",
+       "Đúng": "true"
+      },
+      "question_id": "76325319-b9a4-4350-91fb-3cf1afe488ab"
+     },
+     {
+      "key": "hcl_17",
+      "choices": {
+       "Sai": "false",
+       "Đúng": "true"
+      },
+      "question_id": "238d0a41-e8de-4fa9-ba45-90a4a8f8b7d4"
+     },
+     {
+      "key": "hcl_18",
+      "choices": {
+       "Sai": "false",
+       "Đúng": "true"
+      },
+      "question_id": "d6b4e536-eafa-4015-9310-d4dfb663b706"
+     },
+     {
+      "key": "hcl_19",
+      "choices": {
+       "Sai": "false",
+       "Đúng": "true"
+      },
+      "question_id": "edf462d1-0c5d-4f10-8d08-954984b0569e"
+     },
+     {
+      "key": "hcl_20",
+      "choices": {
+       "Sai": "false",
+       "Đúng": "true"
+      },
+      "question_id": "d0eafb69-2384-4a93-8170-b248112c3c7e"
+     },
+     {
+      "key": "hcl_21",
+      "choices": {
+       "Sai": "false",
+       "Đúng": "true"
+      },
+      "question_id": "e1c06e52-ccc2-4120-b627-9810728019dc"
+     },
+     {
+      "key": "hcl_22",
+      "choices": {
+       "Sai": "false",
+       "Đúng": "true"
+      },
+      "question_id": "a49a52f2-7048-4994-82b1-23b4f9e8006b"
+     },
+     {
+      "key": "hcl_23",
+      "choices": {
+       "Sai": "false",
+       "Đúng": "true"
+      },
+      "question_id": "ca580a20-640c-4e1c-8e8e-07f900051e00"
+     },
+     {
+      "key": "hcl_24",
+      "choices": {
+       "Sai": "false",
+       "Đúng": "true"
+      },
+      "question_id": "b61533a4-3f04-492d-b41b-78695e4cd9cf"
+     },
+     {
+      "key": "hcl_25",
+      "choices": {
+       "Sai": "false",
+       "Đúng": "true"
+      },
+      "question_id": "79da3276-ba05-4837-aee1-500964bec5bb"
+     },
+     {
+      "key": "hcl_26",
+      "choices": {
+       "Sai": "false",
+       "Đúng": "true"
+      },
+      "question_id": "63ce4b78-dff6-4d3b-8ec6-2255c7cd6033"
+     },
+     {
+      "key": "hcl_27",
+      "choices": {
+       "Sai": "false",
+       "Đúng": "true"
+      },
+      "question_id": "775b1c53-8b13-448b-907b-8fd9fda88996"
+     },
+     {
+      "key": "hcl_28",
+      "choices": {
+       "Sai": "false",
+       "Đúng": "true"
+      },
+      "question_id": "e554a835-4118-43b8-a0aa-b871d3ed68cc"
+     },
+     {
+      "key": "hcl_29",
+      "choices": {
+       "Sai": "false",
+       "Đúng": "true"
+      },
+      "question_id": "0e12341a-98a1-4eab-9e2f-64a898a92e6b"
+     },
+     {
+      "key": "hcl_30",
+      "choices": {
+       "Sai": "false",
+       "Đúng": "true"
+      },
+      "question_id": "325fb9a9-0ed1-47ee-ae5d-228aa7441f91"
+     },
+     {
+      "key": "hcl_31",
+      "choices": {
+       "Sai": "false",
+       "Đúng": "true"
+      },
+      "question_id": "6fab487d-098b-41ef-b1e7-32a5d6ed98e2"
+     },
+     {
+      "key": "hcl_32",
+      "choices": {
+       "Sai": "false",
+       "Đúng": "true"
+      },
+      "question_id": "6e3dfdfa-c812-43be-a7a3-a0da182eb013"
+     }
+    ],
+    "method": "instrument",
+    "version": "1",
+    "snapshot": {
+     "max": 32,
+     "min": 0,
+     "method": "instrument",
+     "reverse": [],
+     "version": "1",
+     "itemCount": 32,
+     "instrument": "hcl32"
+    },
+    "instrument": "hcl32"
+   },
+   "scoring_fingerprint": "1881488e33c746f1cfc208c4313b22e57bb275e1e99486bd08a2170f7cd7b644",
+   "score_meaning": "Số nhận định được chọn ĐÚNG (0–32); điểm càng cao thì càng nhiều biểu hiện hưng phấn nhẹ.",
+   "schedule": {
+    "graceDays": 7,
+    "maxSessions": null,
+    "intervalDays": null,
+    "upcomingDays": 3
+   },
+   "consent_text": "",
+   "consent_version": 1,
+   "adult_attestation": true,
+   "updated_by": "f1096b39-8d1a-43eb-b371-39848e9b3f50",
+   "created_at": "2026-11-19T16:35:21.307765+00:00",
+   "updated_at": "2026-11-19T16:35:21.307765+00:00",
+   "bands": {},
+   "rewards_enabled": false
+  }
+ ],
+ "tasks": [
+  {
+   "id": "092149c7-1bf6-42c5-8172-2c8930d53a47",
+   "code": "G-01",
+   "name": "Giữ giờ ngủ quen thuộc",
+   "description": "Đi ngủ và thức dậy gần giờ quen thuộc của bạn.",
+   "instructions": "Xác nhận khi bạn đã làm.",
+   "points": 10,
+   "audience": [
+    "green"
+   ],
+   "completion_type": "self_report",
+   "min_seconds": null,
+   "min_count": null,
+   "choices": null,
+   "window_start": null,
+   "window_end": null,
+   "times_per_day": 1,
+   "duration_minutes": null,
+   "verification": "Tự báo cáo (nhiệm vụ mẫu tạm)",
+   "is_active": true,
+   "is_placeholder": true,
+   "sort_order": 10,
+   "created_by": null,
+   "created_at": "2026-11-20T11:00:36.998313+00:00",
+   "updated_at": "2026-11-20T11:00:36.998313+00:00",
+   "game": null,
+   "survey_id": null,
+   "start_day": null,
+   "end_day": null
+  },
+  {
+   "id": "2afef4fa-7f16-4a07-a1a7-3f50258ec937",
+   "code": "G-02",
+   "name": "Nghỉ mắt 20 giây",
+   "description": "Nhìn xa 20 giây sau khi học một lúc.",
+   "instructions": "Bấm bắt đầu và nhìn ra xa cho đến khi đủ 20 giây.",
+   "points": 10,
+   "audience": [
+    "green"
+   ],
+   "completion_type": "timer",
+   "min_seconds": 20,
+   "min_count": null,
+   "choices": null,
+   "window_start": null,
+   "window_end": null,
+   "times_per_day": 1,
+   "duration_minutes": 1,
+   "verification": "Máy chủ đếm giờ (nhiệm vụ mẫu tạm)",
+   "is_active": true,
+   "is_placeholder": true,
+   "sort_order": 11,
+   "created_by": null,
+   "created_at": "2026-11-20T11:00:37.219084+00:00",
+   "updated_at": "2026-11-20T11:00:37.219084+00:00",
+   "game": null,
+   "survey_id": null,
+   "start_day": null,
+   "end_day": null
+  },
+  {
+   "id": "67f9f778-b394-4ed7-9331-e7eb80b25d38",
+   "code": "G-03",
+   "name": "Hít thở chậm 1 phút",
+   "description": "Hít vào chậm, thở ra chậm trong 1 phút.",
+   "instructions": "Bấm bắt đầu và thở đều cho đến khi đủ 1 phút.",
+   "points": 10,
+   "audience": [
+    "green"
+   ],
+   "completion_type": "timer",
+   "min_seconds": 60,
+   "min_count": null,
+   "choices": null,
+   "window_start": null,
+   "window_end": null,
+   "times_per_day": 1,
+   "duration_minutes": 1,
+   "verification": "Máy chủ đếm giờ (nhiệm vụ mẫu tạm)",
+   "is_active": true,
+   "is_placeholder": true,
+   "sort_order": 12,
+   "created_by": null,
+   "created_at": "2026-11-20T11:00:37.469258+00:00",
+   "updated_at": "2026-11-20T11:00:37.469258+00:00",
+   "game": null,
+   "survey_id": null,
+   "start_day": null,
+   "end_day": null
+  },
+  {
+   "id": "9fce18bd-5866-4e30-b245-5496d14d61c8",
+   "code": "R-01",
+   "name": "Bớt một việc hôm nay",
+   "description": "Hoãn, nhờ giúp hoặc tạm dừng một việc không gấp để nhẹ gánh hơn.",
+   "instructions": "Chọn cách bạn đã làm. Hệ thống chỉ lưu loại lựa chọn, không lưu nội dung.",
+   "points": 10,
+   "audience": [
+    "red"
+   ],
+   "completion_type": "choice",
+   "min_seconds": null,
+   "min_count": null,
+   "choices": [
+    "Hoãn một việc",
+    "Nhờ người giúp",
+    "Tạm dừng một hoạt động"
+   ],
+   "window_start": null,
+   "window_end": null,
+   "times_per_day": 1,
+   "duration_minutes": null,
+   "verification": "Chỉ ghi loại lựa chọn",
+   "is_active": true,
+   "is_placeholder": true,
+   "sort_order": 5,
+   "created_by": null,
+   "created_at": "2026-11-20T11:00:32.320707+00:00",
+   "updated_at": "2026-11-20T11:00:32.320707+00:00",
+   "game": null,
+   "survey_id": null,
+   "start_day": null,
+   "end_day": null
+  },
+  {
+   "id": "85ac1fa5-f859-4ce9-ac78-523616b7df60",
+   "code": "R-02",
+   "name": "Tắt thông báo buổi tối",
+   "description": "Ngắt thông báo công việc, câu lạc bộ, nhóm học sau 22:30.",
+   "instructions": "Xác nhận khi bạn đã tắt.",
+   "points": 10,
+   "audience": [
+    "red"
+   ],
+   "completion_type": "self_report",
+   "min_seconds": null,
+   "min_count": null,
+   "choices": null,
+   "window_start": "22:30",
+   "window_end": "23:59",
+   "times_per_day": 1,
+   "duration_minutes": null,
+   "verification": "Tự báo cáo trong khung giờ",
+   "is_active": true,
+   "is_placeholder": true,
+   "sort_order": 6,
+   "created_by": null,
+   "created_at": "2026-11-20T11:00:35.234811+00:00",
+   "updated_at": "2026-11-20T11:00:35.234811+00:00",
+   "game": null,
+   "survey_id": null,
+   "start_day": null,
+   "end_day": null
+  },
+  {
+   "id": "0e224f01-2250-4313-b09b-3d29fa0ed187",
+   "code": "R-03",
+   "name": "Thở hạ nhiệt 3 phút",
+   "description": "Hít sâu hai nhịp qua mũi, thở ra chậm qua miệng, lặp lại trong 3 phút.",
+   "instructions": "Bấm bắt đầu và giữ nguyên màn hình cho đến khi đủ 3 phút.",
+   "points": 10,
+   "audience": [
+    "red"
+   ],
+   "completion_type": "timer",
+   "min_seconds": 180,
+   "min_count": null,
+   "choices": null,
+   "window_start": null,
+   "window_end": null,
+   "times_per_day": 1,
+   "duration_minutes": 3,
+   "verification": "Máy chủ đếm giờ",
+   "is_active": true,
+   "is_placeholder": true,
+   "sort_order": 7,
+   "created_by": null,
+   "created_at": "2026-11-20T11:00:35.539345+00:00",
+   "updated_at": "2026-11-20T11:00:35.539345+00:00",
+   "game": "breathing",
+   "survey_id": null,
+   "start_day": null,
+   "end_day": null
+  },
+  {
+   "id": "e536d86d-ad3a-4d91-8f4a-4091a4acff73",
+   "code": "R-04",
+   "name": "Ngủ thêm một chút",
+   "description": "Ngủ thêm 45–60 phút so với tuần trước.",
+   "instructions": "Xác nhận vào buổi sáng.",
+   "points": 10,
+   "audience": [
+    "red"
+   ],
+   "completion_type": "self_report",
+   "min_seconds": null,
+   "min_count": null,
+   "choices": null,
+   "window_start": "05:00",
+   "window_end": "12:00",
+   "times_per_day": 1,
+   "duration_minutes": null,
+   "verification": "Tự báo cáo",
+   "is_active": true,
+   "is_placeholder": true,
+   "sort_order": 8,
+   "created_by": null,
+   "created_at": "2026-11-20T11:00:36.293702+00:00",
+   "updated_at": "2026-11-20T11:00:36.293702+00:00",
+   "game": null,
+   "survey_id": null,
+   "start_day": null,
+   "end_day": null
+  },
+  {
+   "id": "61932f4c-aed2-48a0-bae7-77632835b2cb",
+   "code": "R-05",
+   "name": "Ghi 3 việc ngày mai",
+   "description": "Viết nhanh ra giấy 3 việc cần làm ngày mai trước khi lên giường.",
+   "instructions": "Ghi ra giấy hoặc gõ vào ô; hệ thống chỉ đếm số ký tự, không đọc và không lưu nội dung.",
+   "points": 10,
+   "audience": [
+    "red"
+   ],
+   "completion_type": "count_chars",
+   "min_seconds": null,
+   "min_count": 12,
+   "choices": null,
+   "window_start": null,
+   "window_end": null,
+   "times_per_day": 1,
+   "duration_minutes": null,
+   "verification": "Chỉ đếm ký tự",
+   "is_active": true,
+   "is_placeholder": true,
+   "sort_order": 9,
+   "created_by": null,
+   "created_at": "2026-11-20T11:00:36.529184+00:00",
+   "updated_at": "2026-11-20T11:00:36.529184+00:00",
+   "game": "three_plans",
+   "survey_id": null,
+   "start_day": null,
+   "end_day": null
+  },
+  {
+   "id": "bddf0635-a5cf-46b3-b859-40ee01fe6724",
+   "code": "Y-01",
+   "name": "Chợp mắt trưa 20 phút",
+   "description": "Ngủ trưa ngắn 15–20 phút để tỉnh táo hơn mà không bị choáng khi dậy.",
+   "instructions": "Chọn khung 11:00–14:00, bấm bắt đầu và nghỉ ngơi đủ thời gian.",
+   "points": 10,
+   "audience": [
+    "yellow"
+   ],
+   "completion_type": "timer",
+   "min_seconds": 1200,
+   "min_count": null,
+   "choices": null,
+   "window_start": "11:00",
+   "window_end": "14:00",
+   "times_per_day": 1,
+   "duration_minutes": 20,
+   "verification": "Máy chủ đếm giờ",
+   "is_active": true,
+   "is_placeholder": true,
+   "sort_order": 0,
+   "created_by": null,
+   "created_at": "2026-11-20T11:00:30.461358+00:00",
+   "updated_at": "2026-11-20T11:00:30.461358+00:00",
+   "game": "rest_timer",
+   "survey_id": null,
+   "start_day": null,
+   "end_day": null
+  },
+  {
+   "id": "f807ed2f-ce50-43cc-9999-0e8140e51f92",
+   "code": "Y-01-31ca878813ca",
+   "name": "Power Nap 20'",
+   "description": "Chợp mắt trưa đúng 15–20 phút (không quá 30 phút) trong khoảng 11:00–14:00.",
+   "instructions": "Bấm bắt đầu trong khung 11:00–14:00 và nghỉ đủ 20 phút. Xong rồi bạn có thể kể mình thấy thế nào.",
+   "points": 15,
+   "audience": [
+    "yellow"
+   ],
+   "completion_type": "timer",
+   "min_seconds": 1200,
+   "min_count": null,
+   "choices": [
+    "Tỉnh táo hơn rồi ✨",
+    "Chưa thấy khác lắm 🌙"
+   ],
+   "window_start": "11:00",
+   "window_end": "14:00",
+   "times_per_day": 1,
+   "duration_minutes": 20,
+   "verification": "Máy chủ đếm giờ; câu hỏi sau khi nghỉ không bắt buộc",
+   "is_active": true,
+   "is_placeholder": false,
+   "sort_order": 0,
+   "created_by": "f1096b39-8d1a-43eb-b371-39848e9b3f50",
+   "created_at": "2026-11-28T15:48:25.564026+00:00",
+   "updated_at": "2026-11-28T15:48:25.564026+00:00",
+   "game": "rest_timer",
+   "survey_id": "9730e62e-75a9-437d-9318-31ca878813ca",
+   "start_day": null,
+   "end_day": null
+  },
+  {
+   "id": "4767fa93-ac56-4433-b94c-f1b319f9a943",
+   "code": "Y-02",
+   "name": "Ngừng caffeine sớm",
+   "description": "Không dùng cà phê, trà đặc hay nước tăng lực trong ít nhất 8 giờ trước giờ ngủ.",
+   "instructions": "Xác nhận khi bạn đã làm được.",
+   "points": 10,
+   "audience": [
+    "yellow"
+   ],
+   "completion_type": "self_report",
+   "min_seconds": null,
+   "min_count": null,
+   "choices": null,
+   "window_start": null,
+   "window_end": null,
+   "times_per_day": 1,
+   "duration_minutes": null,
+   "verification": "Tự báo cáo",
+   "is_active": true,
+   "is_placeholder": true,
+   "sort_order": 1,
+   "created_by": null,
+   "created_at": "2026-11-20T11:00:30.788626+00:00",
+   "updated_at": "2026-11-20T11:00:30.788626+00:00",
+   "game": null,
+   "survey_id": null,
+   "start_day": null,
+   "end_day": null
+  },
+  {
+   "id": "dc5a9fe1-4ede-40fd-8a6b-cca189c63064",
+   "code": "Y-02-31ca878813ca",
+   "name": "Caffeine Curfew",
+   "description": "Ngừng hoàn toàn cà phê, trà đặc, nước tăng lực ít nhất 8 tiếng trước giờ dự định ngủ.",
+   "instructions": "Sáng hôm sau, nếu hôm qua bạn đã ngừng đúng giờ: tối qua bạn mất khoảng bao lâu để chìm vào giấc ngủ?",
+   "points": 15,
+   "audience": [
+    "yellow"
+   ],
+   "completion_type": "choice",
+   "min_seconds": null,
+   "min_count": null,
+   "choices": [
+    "Dưới 15 phút",
+    "15–30 phút",
+    "30–60 phút",
+    "Hơn 60 phút"
+   ],
+   "window_start": "04:00",
+   "window_end": "12:00",
+   "times_per_day": 1,
+   "duration_minutes": null,
+   "verification": "Hỏi lại vào buổi sáng, chỉ lưu khoảng thời gian đã chọn",
+   "is_active": true,
+   "is_placeholder": false,
+   "sort_order": 1,
+   "created_by": "f1096b39-8d1a-43eb-b371-39848e9b3f50",
+   "created_at": "2026-11-28T15:48:25.712539+00:00",
+   "updated_at": "2026-11-28T15:48:25.712539+00:00",
+   "game": null,
+   "survey_id": "9730e62e-75a9-437d-9318-31ca878813ca",
+   "start_day": null,
+   "end_day": null
+  },
+  {
+   "id": "e1cbcc9e-6218-4ae4-ac46-f809911085df",
+   "code": "Y-03",
+   "name": "Giảm sáng màn hình",
+   "description": "Bật lọc ánh sáng xanh hoặc hạ độ sáng dưới 30% trước giờ ngủ 45 phút.",
+   "instructions": "Xác nhận khi bạn đã điều chỉnh.",
+   "points": 10,
+   "audience": [
+    "yellow"
+   ],
+   "completion_type": "self_report",
+   "min_seconds": null,
+   "min_count": null,
+   "choices": null,
+   "window_start": null,
+   "window_end": null,
+   "times_per_day": 1,
+   "duration_minutes": null,
+   "verification": "Tự báo cáo",
+   "is_active": true,
+   "is_placeholder": true,
+   "sort_order": 2,
+   "created_by": null,
+   "created_at": "2026-11-20T11:00:31.34957+00:00",
+   "updated_at": "2026-11-20T11:00:31.34957+00:00",
+   "game": null,
+   "survey_id": null,
+   "start_day": null,
+   "end_day": null
+  },
+  {
+   "id": "39e58571-9649-4440-8298-e7d7819c9720",
+   "code": "Y-03-31ca878813ca",
+   "name": "Screen Dimming",
+   "description": "Bật lọc ánh sáng xanh hoặc hạ độ sáng thiết bị điện tử xuống dưới 30% trước giờ ngủ 45 phút.",
+   "instructions": "Xác nhận khi bạn đã điều chỉnh.",
+   "points": 20,
+   "audience": [
+    "yellow"
+   ],
+   "completion_type": "self_report",
+   "min_seconds": null,
+   "min_count": null,
+   "choices": null,
+   "window_start": null,
+   "window_end": null,
+   "times_per_day": 1,
+   "duration_minutes": null,
+   "verification": "Tự báo cáo",
+   "is_active": true,
+   "is_placeholder": false,
+   "sort_order": 2,
+   "created_by": "f1096b39-8d1a-43eb-b371-39848e9b3f50",
+   "created_at": "2026-11-28T15:48:25.822809+00:00",
+   "updated_at": "2026-11-28T15:48:25.822809+00:00",
+   "game": null,
+   "survey_id": "9730e62e-75a9-437d-9318-31ca878813ca",
+   "start_day": null,
+   "end_day": null
+  },
+  {
+   "id": "94b363a2-9b2b-42bb-9487-a4ab78400cd0",
+   "code": "Y-04",
+   "name": "Khung giờ vàng 90 phút",
+   "description": "Chọn một khung 90 phút để làm việc khó nhất, không làm nhiều việc cùng lúc.",
+   "instructions": "Xác nhận khi bạn đã dành khung giờ đó.",
+   "points": 10,
+   "audience": [
+    "yellow"
+   ],
+   "completion_type": "self_report",
+   "min_seconds": null,
+   "min_count": null,
+   "choices": null,
+   "window_start": null,
+   "window_end": null,
+   "times_per_day": 1,
+   "duration_minutes": 90,
+   "verification": "Tự báo cáo",
+   "is_active": true,
+   "is_placeholder": true,
+   "sort_order": 3,
+   "created_by": null,
+   "created_at": "2026-11-20T11:00:31.56914+00:00",
+   "updated_at": "2026-11-20T11:00:31.56914+00:00",
+   "game": null,
+   "survey_id": null,
+   "start_day": null,
+   "end_day": null
+  },
+  {
+   "id": "377a89fc-a828-470f-b6a9-110ca2c7dff5",
+   "code": "Y-04-31ca878813ca",
+   "name": "Peak Block Lock",
+   "description": "Chọn 1 khung giờ vàng (90 phút) trong ngày để giải quyết việc khó nhất, không làm đa nhiệm (multitask).",
+   "instructions": "Xác nhận khi bạn đã dành trọn khung giờ đó.",
+   "points": 15,
+   "audience": [
+    "yellow"
+   ],
+   "completion_type": "self_report",
+   "min_seconds": null,
+   "min_count": null,
+   "choices": null,
+   "window_start": null,
+   "window_end": null,
+   "times_per_day": 1,
+   "duration_minutes": 90,
+   "verification": "Tự báo cáo",
+   "is_active": true,
+   "is_placeholder": false,
+   "sort_order": 3,
+   "created_by": "f1096b39-8d1a-43eb-b371-39848e9b3f50",
+   "created_at": "2026-11-28T15:48:25.930005+00:00",
+   "updated_at": "2026-11-28T15:48:25.930005+00:00",
+   "game": null,
+   "survey_id": "9730e62e-75a9-437d-9318-31ca878813ca",
+   "start_day": null,
+   "end_day": null
+  },
+  {
+   "id": "47ef969d-c159-4c0d-832c-bb4b80fb9353",
+   "code": "Y-05",
+   "name": "Giờ thức dậy đều đặn",
+   "description": "Thức dậy trong khoảng ±30 phút quanh giờ cố định, kể cả cuối tuần.",
+   "instructions": "Xác nhận vào buổi sáng.",
+   "points": 10,
+   "audience": [
+    "yellow"
+   ],
+   "completion_type": "self_report",
+   "min_seconds": null,
+   "min_count": null,
+   "choices": null,
+   "window_start": "04:00",
+   "window_end": "11:00",
+   "times_per_day": 1,
+   "duration_minutes": null,
+   "verification": "Mốc thời gian xác nhận",
+   "is_active": true,
+   "is_placeholder": true,
+   "sort_order": 4,
+   "created_by": null,
+   "created_at": "2026-11-20T11:00:32.093348+00:00",
+   "updated_at": "2026-11-20T11:00:32.093348+00:00",
+   "game": null,
+   "survey_id": null,
+   "start_day": null,
+   "end_day": null
+  },
+  {
+   "id": "0234a07e-14e3-4503-b7e0-667a79b3ca47",
+   "code": "Y-05-31ca878813ca",
+   "name": "Anchor Wake-up",
+   "description": "Thức dậy trong biên độ ±30 phút so với giờ dậy cố định (kể cả cuối tuần).",
+   "instructions": "Bấm xác nhận ngay sau khi dậy; hệ thống ghi lại thời điểm bạn xác nhận.",
+   "points": 20,
+   "audience": [
+    "yellow"
+   ],
+   "completion_type": "self_report",
+   "min_seconds": null,
+   "min_count": null,
+   "choices": null,
+   "window_start": "04:00",
+   "window_end": "11:00",
+   "times_per_day": 1,
+   "duration_minutes": null,
+   "verification": "Mốc thời gian xác nhận",
+   "is_active": true,
+   "is_placeholder": false,
+   "sort_order": 4,
+   "created_by": "f1096b39-8d1a-43eb-b371-39848e9b3f50",
+   "created_at": "2026-11-28T15:48:26.303732+00:00",
+   "updated_at": "2026-11-28T15:48:26.303732+00:00",
+   "game": null,
+   "survey_id": "9730e62e-75a9-437d-9318-31ca878813ca",
+   "start_day": null,
+   "end_day": null
+  }
+ ],
+ "counts": {
+  "tracking_profiles": 5,
+  "tracking_accounts": 2,
+  "tracking_sessions": 9,
+  "tracking_credentials": 28,
+  "reward_completions": 8,
+  "reward_world_items": 0,
+  "reward_profile_prefs": 3,
+  "reward_rest_cards": 1,
+  "responses": 22,
+  "answers": 261,
+  "reward_tasks": 18
+ }
+}
