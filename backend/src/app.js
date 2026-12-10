@@ -12,6 +12,12 @@ for (const k of ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'JWT_SECRET'])
 
 const app = express()
 app.set('trust proxy', 1)
+app.disable('x-powered-by')
+// Header bảo mật cơ bản: chặn nhúng trang vào iframe (clickjacking), chặn đoán kiểu tệp, không lộ đường dẫn cho trang khác
+app.use((_req, res, next) => {
+  res.set({ 'X-Frame-Options': 'DENY', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()' })
+  next()
+})
 app.use(express.json({ limit: '1mb' }))
 app.use(cookieParser())
 if (process.env.CORS_ORIGIN) app.use(cors({ origin: process.env.CORS_ORIGIN, credentials: true }))

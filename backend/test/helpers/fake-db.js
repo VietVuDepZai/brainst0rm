@@ -29,7 +29,14 @@ export function createFakeDb(seed = {}, { unique = {}, cascade = {} } = {}) {
     lte(column, value) { this.filters.push(row => row[column] <= value); return this }
     lt(column, value) { this.filters.push(row => row[column] < value); return this }
     ilike(column, pattern) {
-      const expression = new RegExp(`^${String(pattern).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/%/g, '.*')}$`, 'i')
+      // như Postgres: % = chuỗi bất kỳ, _ = một ký tự bất kỳ, \ thoát ký tự kế tiếp
+      let source = ''
+      for (let i = 0, text = String(pattern); i < text.length; i++) {
+        const char = text[i]
+        if (char === '\\' && i + 1 < text.length) source += text[++i].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+        else source += char === '%' ? '.*' : char === '_' ? '.' : char.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      }
+      const expression = new RegExp(`^${source}$`, 'is')
       this.filters.push(row => expression.test(String(row[column] ?? '')))
       return this
     }

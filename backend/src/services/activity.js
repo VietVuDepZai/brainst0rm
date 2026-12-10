@@ -1,4 +1,4 @@
-import { supabase } from '../config/supabase.js'
+import { supabase, likeText } from '../config/supabase.js'
 import { HttpError } from '../middleware/auth.js'
 import { applyDateRange, getDateRange } from './date-range.js'
 import { hashIp } from './quality.js'
@@ -88,8 +88,8 @@ export async function listActivity(query = {}) {
   let request = supabase.from('activity_logs')
     .select('id,actor_id,actor_name,action,target_type,target_id,target_label,metadata,created_at', { count: 'exact' })
   request = applyDateRange(request, range, 'created_at')
-  if (actor) request = request.ilike('actor_name', `${actor}%`)
-  if (action) request = action.includes('.') ? request.eq('action', action) : request.ilike('action', `${action}.%`)
+  if (actor) request = request.ilike('actor_name', `${likeText(actor)}%`)
+  if (action) request = action.includes('.') ? request.eq('action', action) : request.ilike('action', `${likeText(action)}.%`)
   const result = await request.order('created_at', { ascending: false }).range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1)
   if (MISSING_TABLE.includes(result.error?.code))
     throw new HttpError(503, 'Chạy backend/migrations/007_activity_logs.sql để kích hoạt nhật ký hoạt động')

@@ -240,3 +240,11 @@ Tách ra từ `CLAUDE.md`. Mỗi mục: đã làm gì, file/migration, cách ki�
 - Rút thời lượng chuyển động giao diện về ≤300ms (bảng lời dẫn 0,5s → 0,26s, lời chào 0,4s → 0,24s, nhịp Sao 0,6s → 0,3s, chạm công trình 0,35s → 0,2s).
 - Sao bay: lấy đà, bay theo cung, căng dãn theo hướng bay; ô Sao nén rồi bật lại mỗi khi một sao chạm. Nhân vật trao Sao nhún có nén và nảy lại. Gợi ý "E" trồi lên một lần, nút nhấn nén nhẹ; nút dùng thường xuyên chỉ có phản hồi nhấn ngắn. Nút tròn có vùng bấm rộng hơn 6px. Giảm chuyển động vẫn tắt hết.
 - `npm test` 270/270. Chưa xem lại bằng ảnh render trên trình duyệt.
+
+#### Rà soát toàn dự án: bảo mật và logic (2026-12-10)
+
+- **Sửa (đã tái hiện trước):** tên đăng nhập so khớp bằng `ilike` nên `_`/`%` là ký tự đại diện: `r__t` đăng nhập được vào `root` (nếu đúng mật khẩu), mẫu khớp nhiều tài khoản gây lỗi 500 và lộ sự tồn tại tài khoản, kiểm tra "tên đã tồn tại" báo nhầm. Thêm `likeText()` và áp dụng cho đăng nhập, đăng ký, admin tạo/tìm tài khoản, lọc tiêu đề khảo sát, lọc nhật ký; đăng nhập từ chối tên sai định dạng trước khi truy vấn. Fake DB nay xử lý `_` và `\` như Postgres. Kiểm chứng chỉ đọc trên Supabase thật: mẫu chưa thoát khớp 2 tài khoản, đã thoát khớp 0.
+- **Sửa:** `backend/.env.example` (git theo dõi) chứa URL và khóa service role của một dự án Supabase khác với `.env` hiện tại: thay bằng placeholder; bản cũ sao lưu ngoài git ở `backend/.backups/`. Khóa đó vẫn nằm trong lịch sử git và repo trên GitHub nên phải xoay.
+- **Thêm:** header bảo mật (X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy), tắt `x-powered-by`.
+- **Không đổi, ghi nhận:** `npm audit` 2 lỗi cao (unzipper, archiver qua exceljs 4.4.0); bản sửa duy nhất là hạ exceljs xuống 1.7 (phá vỡ). Ứng dụng chỉ ghi xlsx, không giải nén tệp tải lên, nên đường khai thác không dùng tới. JWT 7 ngày không bị thu hồi khi xóa tài khoản (trang admin vẫn kiểm tra lại quyền). Cookie chỉ `secure` khi `NODE_ENV=production`. Trần Sao chỉ an toàn trong một tiến trình. Quét XSS mẫu: dữ liệu người dùng đều qua `esc()`/`textContent`.
+- `npm test` 271/271; server tạm cổng 3999: header có đủ, `a%` → 401.

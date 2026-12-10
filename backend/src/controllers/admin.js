@@ -1,5 +1,5 @@
 import bcrypt from 'bcrypt'
-import { supabase, ok } from '../config/supabase.js'
+import { supabase, ok, likeText } from '../config/supabase.js'
 import { HttpError } from '../middleware/auth.js'
 import { listActivity, logActivity } from '../services/activity.js'
 import { applyDateRange, getDateRange } from '../services/date-range.js'
@@ -65,7 +65,7 @@ export async function listUsers(req, res) {
 export async function searchUsers(req, res) {
   const query = String(req.query.q || '').trim()
   if (query.length < 2 || !/^[A-Za-z0-9_]{2,30}$/.test(query)) return res.json({ users: [] })
-  const users = ok(await supabase.from('users').select('id,username').ilike('username', `${query}%`)
+  const users = ok(await supabase.from('users').select('id,username').ilike('username', `${likeText(query)}%`)
     .order('username').limit(PAGE_SIZE))
   res.json({ users })
 }
@@ -73,7 +73,7 @@ export async function searchUsers(req, res) {
 export async function createUser(req, res) {
   const username = cleanUsername(req.body.username)
   const password = cleanPassword(req.body.password)
-  const taken = ok(await supabase.from('users').select('id').ilike('username', username).maybeSingle())
+  const taken = ok(await supabase.from('users').select('id').ilike('username', likeText(username)).maybeSingle())
   if (taken) throw new HttpError(409, 'Username đã tồn tại')
   const user = ok(await supabase.from('users').insert({
     username, password_hash: await bcrypt.hash(password, 10)
@@ -150,7 +150,7 @@ export async function listSurveys(req, res) {
     .select('id,user_id,title,description,status,public_slug,created_at,updated_at', { count: 'exact' })
   request = applyDateRange(request, range, 'updated_at')
   if (status) request = request.eq('status', status)
-  if (text) request = request.ilike('title', `%${text}%`)
+  if (text) request = request.ilike('title', `%${likeText(text)}%`)
   const listed = await request.order('updated_at', { ascending: false }).range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1)
   if (listed.error) throw listed.error
   const surveys = listed.data

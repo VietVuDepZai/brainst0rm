@@ -217,3 +217,14 @@ test('public registration is disabled unless explicitly enabled', async () => {
     finally { delete process.env.ALLOW_REGISTRATION }
   } finally { app.close() }
 })
+
+test('login matches the exact username: underscores and percent signs are not wildcards', async () => {
+  const app = await boot()
+  try {
+    for (const username of ['an_1', 'anx1']) await app.db.from('users').insert({ id: crypto.randomUUID(), username, is_admin: false, password_hash: bcrypt.hashSync('mat-khau-' + username, 4) })
+    assert.equal((await app.call('POST', '/auth/login', { body: { username: 'an_1', password: 'mat-khau-an_1' } })).status, 200)
+    assert.equal((await app.call('POST', '/auth/login', { body: { username: 'AN_1', password: 'mat-khau-an_1' } })).status, 200, 'không phân biệt hoa thường như trước')
+    assert.equal((await app.call('POST', '/auth/login', { body: { username: 'an%', password: 'mat-khau-an_1' } })).status, 401)
+    assert.equal((await app.call('POST', '/auth/login', { body: { username: 'r__t', password: 'correct-horse' } })).status, 401)
+  } finally { app.close() }
+})

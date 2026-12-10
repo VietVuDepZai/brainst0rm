@@ -9,3 +9,6 @@ export let supabase = createClient(
 export function useSupabaseForTests(client) { supabase = client }
 // Ném lỗi nếu Supabase trả về error, ngược lại trả data
 export const ok = ({ data, error }) => { if (error) throw error; return data }
+
+/** Thoát % _ \\ để dùng trong ilike như chữ thường, không phải ký tự đại diện. */
+export const likeText = value => String(value).replace(/[\\%_]/g, '\\$&')

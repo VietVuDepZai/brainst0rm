@@ -564,15 +564,15 @@
     "semantic_hash": ""
   },
   "docs/implementation-log.md": {
-    "mtime": 1795919849.2764626,
-    "seen": 1795919851.3220632,
-    "ast_hash": "33323d72f054efb787d0ff75dfdefb81",
+    "mtime": 1796912726.4094412,
+    "seen": 1796912727.8129377,
+    "ast_hash": "749b9af26a80b891670f3073394468f9",
     "semantic_hash": ""
   },
   "docs/reward-roadmap.md": {
-    "mtime": 1795919027.2851875,
-    "seen": 1795919028.5646064,
-    "ast_hash": "115b6b9a3dae4ef03ebd872280e20354",
+    "mtime": 1795920062.3543134,
+    "seen": 1796912727.8129392,
+    "ast_hash": "3774fd17c06a044dba33dc7f0528e66f",
     "semantic_hash": ""
   },
   "backend/test/survey-question-time-http.test.js": {
@@ -624,9 +624,9 @@
     "semantic_hash": ""
   },
   "frontend/js/world-ui.js": {
-    "mtime": 1795918187.8061388,
-    "seen": 1795918215.3370917,
-    "ast_hash": "8372ff10795730863a1ced7ee5aca62b",
+    "mtime": 1796912709.449455,
+    "seen": 1796912727.812491,
+    "ast_hash": "98f8b450f2c7a4edf2a879ce61e23e55",
     "semantic_hash": ""
   },
   "frontend/js/world3d/engine.js": {
@@ -777,6 +777,30 @@
     "mtime": 1795917762.9357576,
     "seen": 1795918068.4611175,
     "ast_hash": "f4df42d44752eaf9d768ca7064aa73f6",
+    "semantic_hash": ""
+  },
+  "backend/.backups/2026-11-29-after.json": {
+    "mtime": 1795918773.4118955,
+    "seen": 1796912727.8104403,
+    "ast_hash": "b35b454c492509413f8797387c41ccda",
+    "semantic_hash": ""
+  },
+  "backend/.backups/2026-11-29-before-official-tasks.json": {
+    "mtime": 1795920060.172315,
+    "seen": 1796912727.810448,
+    "ast_hash": "4f02da66a7f4784e77868cf189ffa86d",
+    "semantic_hash": ""
+  },
+  "backend/.backups/2026-11-29-before.json": {
+    "mtime": 1795918757.522878,
+    "seen": 1796912727.8104515,
+    "ast_hash": "6ac39d0915dec8744bb31ac2490281fb",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1796050748.6865234,
+    "seen": 1796912727.8128743,
+    "ast_hash": "b18149d50f17275b82b64e7f8a2fb1ff",
     "semantic_hash": ""
   },
   "backend/package-lock.json": {

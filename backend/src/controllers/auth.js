@@ -1,5 +1,5 @@
 import bcrypt from 'bcrypt'
-import { supabase, ok } from '../config/supabase.js'
+import { supabase, ok, likeText } from '../config/supabase.js'
 import { HttpError, signToken, cookieOpts } from '../middleware/auth.js'
 import { logActivity } from '../services/activity.js'
 import jwt from 'jsonwebtoken'
@@ -12,7 +12,7 @@ export async function register(req, res) {
   const username = String(req.body.username || '').trim(), password = String(req.body.password || '')
   if (!/^[A-Za-z0-9_]{3,30}$/.test(username)) throw new HttpError(400, 'Username gồm 3–30 ký tự: chữ, số hoặc gạch dưới')
   if (password.length < 8 || password.length > 72) throw new HttpError(400, 'Mật khẩu cần từ 8 đến 72 ký tự')
-  const taken = ok(await supabase.from('users').select('id').ilike('username', username).maybeSingle())
+  const taken = ok(await supabase.from('users').select('id').ilike('username', likeText(username)).maybeSingle())
   if (taken) throw new HttpError(409, 'Username đã tồn tại')
   const user = ok(await supabase.from('users').insert({ username, password_hash: await bcrypt.hash(password, 10) }).select('id, username, is_admin').single())
   await logActivity(req, 'auth.register', { type: 'user', id: user.id, label: user.username }, {}, user)
@@ -21,7 +21,7 @@ export async function register(req, res) {
 
 export async function login(req, res) {
   const username = String(req.body.username || '').trim(), password = String(req.body.password || '')
-  const user = ok(await supabase.from('users').select('*').ilike('username', username).maybeSingle())
+  const user = /^[A-Za-z0-9_]{3,30}$/.test(username) ? ok(await supabase.from('users').select('*').ilike('username', likeText(username)).maybeSingle()) : null
   const good = user && await bcrypt.compare(password, user.password_hash)
   if (!good) {
     await logActivity(req, 'auth.login_failed', { type: 'user', label: username.slice(0, 60) }, {}, null)

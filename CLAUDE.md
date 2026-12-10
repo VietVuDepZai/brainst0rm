@@ -23,7 +23,7 @@ node scripts/seed-demo-study.js --user <username> [--dry-run]   # nghiên cứu 
 
 - Cần `backend/.env`: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `JWT_SECRET`, `IP_SALT`. Tùy chọn: `TRACKING_TOKEN_SECRET` (mặc định dùng `JWT_SECRET`; đổi khóa làm mất mọi cookie/mã khôi phục), `ALLOW_REGISTRATION=true` (mặc định **tắt** đăng ký công khai, admin tạo tài khoản).
 - Migration là SQL thuần trong `backend/migrations/` (001 → 013, 018 → 023; 014–017 dành cho lộ trình giai đoạn 5–8), **chạy tay** trong Supabase SQL Editor, chỉ thêm mới, không sửa file đã áp dụng. Migration chưa chạy thì tính năng tương ứng trả HTTP 503 kèm gợi ý, phần còn lại vẫn chạy.
-- `backend/.env.example` đang được git theo dõi và có vẻ chứa giá trị thật: không in ra, nên xoay khóa và thay bằng placeholder.
+- `backend/.env.example` chỉ chứa placeholder (2026-12-10); bản cũ từng chứa khóa thật và đã nằm trong lịch sử git, nên khóa đó phải được xoay. Không bao giờ ghi giá trị thật vào file này.
 
 ## Kiến trúc
 
@@ -58,6 +58,7 @@ node scripts/seed-demo-study.js --user <username> [--dry-run]   # nghiên cứu 
 - **Bạn đồng hành trong làng** vẽ theo `equipped.pet` (`companion()` trong village.js, 4 loài cat/bunny/fox/bear, màu khớp pet.js); panel Nhân vật đổi ngay trong cảnh, lỗi thì trả lại loài cũ.
 - **Quy ước phiên làm việc**: sau mỗi lần làm xong, ghi một mục ngắn vào `docs/implementation-log.md` (chỉ sửa `CLAUDE.md` khi có quy tắc hoặc cạm bẫy lâu dài mới) rồi cập nhật graphify (`graphify-out/`).
 
+- `ilike` với dữ liệu người dùng phải bọc `likeText()` (`config/supabase.js`): `_` và `%` là ký tự đại diện, đã gặp đăng nhập `r__t` khớp `root`.
 - Câu hỏi **chọn một** lưu **nhãn** của lựa chọn, không phải `value`. Chấm điểm thang chuẩn phải ánh xạ nhãn → giá trị (`choices` chụp trong cấu hình); đổi tên lựa chọn mà không lưu lại cấu hình làm lần nộp đó không được chấm (an toàn).
 - `api()` trong `app.js` đăng xuất người dùng khi gặp 401; trang người tham gia dùng `tapi()` riêng trong `tracking.js`.
 - Khi vá `app.js` bằng `String.prototype.replace`, `$$` trong chuỗi thay thế bị biến thành `$` (làm hỏng `$$('…')`). Dùng `split().join()` hoặc công cụ Edit.
