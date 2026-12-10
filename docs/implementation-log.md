@@ -234,3 +234,9 @@ Tách ra từ `CLAUDE.md`. Mỗi mục: đã làm gì, file/migration, cách ki�
 - `npm test` 270/270; Chrome headless + DB giả ở 1280/860/390, 2 mức và 3 mức, không chồng lấn, không lỗi JS. Cần khởi động lại server.
 - Đọc hệ thống thật: HCL-32 đã được chủ dự án bật (theo dõi, thưởng, đồng ý, kênh hỗ trợ, 3 mức).
 - Chủ dự án duyệt G-01…G-03, R-01…R-05 là chính thức: đã đổi trên Supabase thật đúng cột `is_placeholder` (và `updated_at`) của 8 dòng, nội dung và điểm giữ nguyên; sao lưu `backend/.backups/2026-11-29-before-official-tasks.json`. Chủ dự án tự khởi động lại server.
+
+#### Chuyển động game theo nguyên tắc hoạt hình và UX (2026-12-10)
+
+- Rút thời lượng chuyển động giao diện về ≤300ms (bảng lời dẫn 0,5s → 0,26s, lời chào 0,4s → 0,24s, nhịp Sao 0,6s → 0,3s, chạm công trình 0,35s → 0,2s).
+- Sao bay: lấy đà, bay theo cung, căng dãn theo hướng bay; ô Sao nén rồi bật lại mỗi khi một sao chạm. Nhân vật trao Sao nhún có nén và nảy lại. Gợi ý "E" trồi lên một lần, nút nhấn nén nhẹ; nút dùng thường xuyên chỉ có phản hồi nhấn ngắn. Nút tròn có vùng bấm rộng hơn 6px. Giảm chuyển động vẫn tắt hết.
+- `npm test` 270/270. Chưa xem lại bằng ảnh render trên trình duyệt.

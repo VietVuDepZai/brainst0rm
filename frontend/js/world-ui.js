@@ -246,13 +246,19 @@
       star.style.left = `${start.x}px`; star.style.top = `${start.y}px`
       root.append(star)
       const dx = end.left - box.left + end.width / 2 - start.x, dy = end.top - box.top + end.height / 2 - start.y, bend = ((i % 5) - 2) * 36
-      const done = () => { star.remove(); if (number.isConnected) number.textContent = base + (++arrived); resolve() }
+      const done = () => {
+        star.remove()
+        if (number.isConnected) number.textContent = base + (++arrived)
+        target.animate?.([{ transform: 'scale(1)' }, { transform: 'scale(1.16,.88)' }, { transform: 'scale(.96,1.05)' }, { transform: 'scale(1)' }], { duration: 240, easing: 'ease-out' })   // nén rồi bật lại
+        resolve()
+      }
       if (!star.animate) return done()
       const flight = star.animate([
         { transform: 'translate(-50%,-50%) scale(.4)', opacity: 0 },
-        { transform: `translate(calc(-50% + ${dx * 0.35 + bend}px), calc(-50% + ${dy * 0.2 - 60}px)) scale(1.35)`, opacity: 1, offset: 0.4 },
-        { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.7)`, opacity: 1 }
-      ], { duration: 850, delay: i * gap, easing: 'cubic-bezier(.4,.1,.3,1)', fill: 'both' })
+        { transform: `translate(calc(-50% - ${dx * 0.04}px), calc(-50% + 14px)) scale(1.1,.85)`, opacity: 1, offset: 0.14 },          // lấy đà
+        { transform: `translate(calc(-50% + ${dx * 0.35 + bend}px), calc(-50% + ${dy * 0.2 - 60}px)) scale(1.3,1.15)`, opacity: 1, offset: 0.45 },   // bay theo cung
+        { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.7,.85)`, opacity: 1 }
+      ], { duration: 760, delay: i * gap, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'both' })
       flight.onfinish = done; flight.oncancel = done
     })))
   }
