@@ -438,3 +438,24 @@
 .tk-timer:has(.tk-followup){display:grid;grid-template-columns:minmax(0,1fr);justify-items:stretch;gap:10px}
 .tk-timer:has(.tk-followup) .tk-clock{justify-self:center}
 .tk-timer:has(.tk-followup) .btn{width:100%}
+
+/* ---------- việc hai bước, ghi ra giấy, thở trên nền tối (Cach_tinh_diem_moi_va_giai_phap_moi.md) ---------- */
+.tk-flow{display:grid;gap:10px;justify-items:stretch}
+.tk-flow .tk-hint{margin:0}
+.tk-flow-choices{margin:0;padding:10px 12px;border:1px solid var(--brand-100);border-radius:var(--r-lg)}
+.tk-flow-choices legend,.tk-paper legend{padding:0 4px;font-weight:800}
+.tk-paper{display:grid;gap:6px;margin:6px 0 0;padding:10px 12px;border:1px solid var(--brand-100);border-radius:var(--r-lg)}
+.tk-game-plans textarea{background:#14122b;color:#f1efff;border-color:#3b3668}
+.tk-game-breathing.is-dark{border-radius:var(--r-lg);background:#14122b;color:#f1efff}
+.tk-game-breathing.is-dark p,.tk-game-breathing.is-dark small{color:#f1efff}
+.tk-sound{justify-self:end;min-height:44px;background:#2a2652;color:#f1efff}
+.tk-flow-choices .tk-check,.tk-paper .tk-check{min-height:44px;align-items:center}
+/* ghi giấy: ô tích và chữ cùng một hàng */
+.tk-game-plans .tk-paper label.tk-check{display:flex;flex-direction:row;gap:12px;align-items:center}
+/* việc chờ xác nhận nổi lên; việc đã xong thu gọn trong danh sách */
+.tk-task.is-confirm{border:2px solid var(--amber-400,#f5b63f)!important}
+.tk-confirm-flag{justify-self:start;background:#fff3d6;color:#6b4a00}
+.tk-task-list .tk-task.is-done>p,.tk-task-list .tk-task.is-done .tk-why{display:none}
+.tk-task [data-act=cancel]{background:transparent;border:1px solid var(--brand-100);box-shadow:none}
+.tk-flow-choices legend{float:left;width:100%;padding:0 0 4px}
+.tk-flow-choices legend~*{clear:both}

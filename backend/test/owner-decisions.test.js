@@ -11,7 +11,8 @@ import { useSupabaseForTests } from '../src/config/supabase.js'
 import { DEFAULT_SETTINGS, createRewardService } from '../src/services/reward.js'
 import { SEED_TASKS } from '../src/services/reward-seed-tasks.js'
 import { DAILY_CAP, planDailyCap, planYellowUpdate } from '../src/services/yellow-tasks.js'
-import { confirmedPsqiCutoffs, psqiStudy, psqiYellowAllowed } from '../src/services/psqi-bands.js'
+import { confirmedPsqiCutoffs, psqiStudy } from '../src/services/psqi-bands.js'
+import { PREVIOUS } from '../src/services/scoring-update.js'
 import { DETAIL_HEADERS, createTaskStatsService } from '../src/services/task-stats.js'
 import { createFakeDb } from './helpers/fake-db.js'
 
@@ -102,14 +103,15 @@ test('a new Vietnam day: tasks reopen and the daily total resets at 00:00, not a
   assert.equal(next.tasks.find(task => task.code === 'Y-03').completed, false)
   assert.deepEqual(await service.complete(P1, 'Y-03', { confirmed: true }).then(r => [r.duplicate, r.points]), [false, 20])
   assert.deepEqual(db.rowsOf('reward_completions').map(row => row.local_date), ['2026-11-18', '2026-11-19'])
-  await assert.rejects(service.complete(P1, 'Y-01', {}), { status: 409 }, 'ngoài 11:00–14:00')
+  await assert.rejects(service.complete(P1, 'Y-01', {}), { status: 409 }, 'ngoài 12:00–14:30')
 })
 
-test('Y-01 window is 11:00–14:00 everywhere, and the yellow tasks are no longer placeholders', async () => {
+test('Y-01 window is 12:00–14:30 everywhere, and the yellow tasks are no longer placeholders', async () => {
   const nap = yellow.find(task => task.code === 'Y-01')
-  assert.deepEqual([nap.window_start, nap.window_end], ['11:00', '14:00'])
-  assert.doesNotMatch(`${nap.description} ${nap.instructions}`, /12[h:]30|14h00/)
-  for (const [time, ok] of [['10:59', false], ['11:00', true], ['14:00', true], ['14:01', false]]) {
+  assert.deepEqual([nap.window_start, nap.window_end], ['12:00', '14:30'])
+  assert.match(`${nap.description} ${nap.instructions}`, /12:00–14:30/)
+  assert.doesNotMatch(`${nap.description} ${nap.instructions}`, /11:00|14:00/)
+  for (const [time, ok] of [['11:59', false], ['12:00', true], ['14:30', true], ['14:31', false]]) {
     const { service, setNow } = await boot(); setNow(vn(18, time))
     if (ok) await service.start(P1, 'Y-01'); else await assert.rejects(service.start(P1, 'Y-01'), { status: 409 }, time)
   }
@@ -118,7 +120,7 @@ test('Y-01 window is 11:00–14:00 everywhere, and the yellow tasks are no longe
 })
 
 test('production update plan: earlier project versions are updated (placeholder removed), admin edits kept; cap 50 → 85 only', () => {
-  const previous = yellow.map(task => ({ ...task, id: task.code, is_placeholder: true, description: task.description.replace('11:00–14:00', '12h30–14h00') }))
+  const previous = yellow.map(task => ({ ...task, id: task.code, is_placeholder: true, description: task.code === 'Y-01' ? PREVIOUS['Y-01'].description : task.description, window_start: PREVIOUS[task.code]?.window_start ?? task.window_start, window_end: PREVIOUS[task.code]?.window_end ?? task.window_end, instructions: PREVIOUS[task.code]?.instructions ?? task.instructions }))
   assert.deepEqual(planYellowUpdate(previous).map(item => item.action), ['update', 'update', 'update', 'update', 'update'])
   assert.ok(planYellowUpdate(previous).every(item => item.task.is_placeholder === false))
   assert.deepEqual(planYellowUpdate(yellow.map(task => ({ ...task }))).map(item => item.action), ['same', 'same', 'same', 'same', 'same'])
@@ -126,8 +128,7 @@ test('production update plan: earlier project versions are updated (placeholder 
   assert.deepEqual([50, 85, 60].map(daily_cap => planDailyCap({ daily_cap }).action), ['update', 'same', 'keep'])
 })
 
-/* ------------------------------------------------------------------ PSQI */
-const psqiSession = cutoffs => session(P1, S1, { band_thresholds: { direction: 'higher_worse', cutoffs, labels: cutoffs.map((_, i) => `m${i}`).concat('z') }, scoring_snapshot: { method: 'instrument', instrument: 'psqi' } })
+/* ------------------------------------------------------------------ PSQI: ngưỡng cũ 5/10 chỉ còn dùng cho dữ liệu thử; vùng ở zones.test.js */
 const CONFIRMED = { confirmed: true, cutoffs: [6, 12], confirmedBy: 'Người thử (chỉ trong test)', confirmedAt: '2026-11-27' }
 
 test('PSQI study thresholds in the repository are the ones the owner confirmed (5 and 10), and only a complete confirmation counts', () => {
@@ -135,21 +136,6 @@ test('PSQI study thresholds in the repository are the ones the owner confirmed (
   assert.equal(confirmedPsqiCutoffs({ confirmed: false, cutoffs: null, confirmedBy: '', confirmedAt: '' }), null)
   assert.deepEqual(confirmedPsqiCutoffs(CONFIRMED), [6, 12])
   for (const bad of [{ confirmed: false }, { cutoffs: [6] }, { cutoffs: [12, 6] }, { cutoffs: [0, 6] }, { cutoffs: [6, 22] }, { confirmedBy: ' ' }, { confirmedAt: '' }]) assert.equal(confirmedPsqiCutoffs({ ...CONFIRMED, ...bad }), null, JSON.stringify(bad))
-  assert.equal(psqiYellowAllowed({ cutoffs: [6, 11] }, CONFIRMED), false)
-})
-
-test('the PSQI yellow group stays off until the session was banded with the confirmed cut-offs', async () => {
-  const blocked = await boot({ sessions: [psqiSession([6, 11])] })
-  assert.equal((await blocked.service.today(P1)).enabled, false)
-  await assert.rejects(blocked.service.complete(P1, 'Y-03', { confirmed: true }), { status: 403 })
-  const other = await boot({ sessions: [psqiSession([6, 11])], psqi: CONFIRMED })
-  assert.equal((await other.service.today(P1)).enabled, false, 'ngưỡng khác ngưỡng đã xác nhận')
-  const matching = await boot({ sessions: [psqiSession([6, 12])], psqi: CONFIRMED })
-  assert.equal((await matching.service.today(P1)).enabled, true)
-  const byConfig = await boot({ config: { scoring: { method: 'instrument', instrument: 'psqi' } } })
-  assert.equal((await byConfig.service.today(P1)).enabled, false)
-  const hcl = await boot({ sessions: [session(P1, S1, { scoring_snapshot: { instrument: 'hcl32' } })] })
-  assert.equal((await hcl.service.today(P1)).enabled, true, 'HCL-32 không bị ảnh hưởng')
 })
 
 /* ------------------------------------------------------------------ thống kê câu trả lời nhiệm vụ */

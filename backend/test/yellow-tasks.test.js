@@ -50,11 +50,11 @@ test('Power Nap: the follow-up answer is optional, validated, stored as a label,
   }
 })
 
-test('timer windows are judged by the start time: finishing just after 14:00 counts, starting after it does not', async () => {
-  const late = await boot(at('13:50'))
-  await late.service.start(PROFILE, 'Y-01'); late.setNow(at('14:11'))
+test('timer windows are judged by the start time: finishing just after 14:30 counts, starting after it does not', async () => {
+  const late = await boot(at('14:20'))
+  await late.service.start(PROFILE, 'Y-01'); late.setNow(at('14:41'))
   assert.equal((await late.service.complete(PROFILE, 'Y-01', {})).points, 15)
-  const outside = await boot(at('14:05'))
+  const outside = await boot(at('14:35'))
   await assert.rejects(outside.service.start(PROFILE, 'Y-01'), { status: 409 })
   await assert.rejects(outside.service.complete(PROFILE, 'Y-01', {}), { status: 409 })
   const stale = await boot(at('12:00'))
@@ -63,11 +63,11 @@ test('timer windows are judged by the start time: finishing just after 14:00 cou
 })
 
 test('a nap started in time is still offered for completion after the window, also after a reload', async () => {
-  const { service, setNow } = await boot(at('13:50'))
-  await service.start(PROFILE, 'Y-01'); setNow(at('14:11'))
+  const { service, setNow } = await boot(at('14:20'))
+  await service.start(PROFILE, 'Y-01'); setNow(at('14:41'))
   const nap = (await service.today(PROFILE)).tasks.find(task => task.code === 'Y-01')
-  assert.equal(nap.available, true); assert.equal(new Date(nap.startedAt).toISOString(), new Date(at('13:50')).toISOString())
-  setNow(at('14:11', '19'))
+  assert.equal(nap.available, true); assert.equal(new Date(nap.startedAt).toISOString(), new Date(at('14:20')).toISOString())
+  setNow(at('14:41', '19'))
   const nextDay = (await service.today(PROFILE)).tasks.find(task => task.code === 'Y-01')
   assert.equal(nextDay.available, false); assert.equal('startedAt' in nextDay, false)
 })

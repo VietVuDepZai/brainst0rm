@@ -1,5 +1,5 @@
-/* Ngưỡng PSQI nằm ngoài code, ở backend/config/psqi-bands.json. Nhóm vàng PSQI chỉ bật khi người có thẩm quyền đã
-   xác nhận đủ ba mức; không bao giờ tự đặt ngưỡng. */
+/* Ngưỡng PSQI nằm ngoài code, ở backend/config/psqi-bands.json. Vùng Xanh/Vàng/Đỏ nay xếp theo
+   services/zones.js (PSQI + HCL-32); phần 'study' chỉ còn dùng khi tạo nghiên cứu thử. Không bao giờ tự đặt ngưỡng. */
 import file from '../../config/psqi-bands.json' with { type: 'json' }
 
 export const PSQI_PUBLISHED = Object.freeze(file.published)
@@ -12,12 +12,4 @@ export function confirmedPsqiCutoffs(study = file.study) {
   return [...cutoffs]
 }
 
-/** Phiên PSQI được vào nhóm vàng chỉ khi nó được chia đúng bằng hai ngưỡng đã xác nhận. */
-export function psqiYellowAllowed(bandThresholds, study = file.study) {
-  const confirmed = confirmedPsqiCutoffs(study)
-  const used = bandThresholds?.cutoffs
-  return Boolean(confirmed && Array.isArray(used) && used.length === 2 && used.every((value, index) => Number(value) === confirmed[index]))
-}
-
-export const psqiStudyStatus = () => ({ confirmed: Boolean(confirmedPsqiCutoffs()), cutoffs: confirmedPsqiCutoffs() })
 export const psqiStudy = () => file.study

@@ -207,9 +207,10 @@ export { baseCode }
 
 const minutes = value => Number(value.slice(0, 2)) * 60 + Number(value.slice(3, 5))
 export const DAY_PARTS = Object.freeze([['morning', 'Buổi sáng'], ['noon', 'Buổi trưa'], ['any', 'Trong ngày'], ['evening', 'Buổi tối']])
-const EVENING_CODES = ['Y-03', 'G-01', 'R-02', 'R-05']                      // việc trước giờ ngủ (chỉ để xếp sổ tay, không khóa giờ)
+const EVENING_CODES = ['Y-03', 'G-01', 'R-02', 'R-04', 'R-05']                      // việc trước giờ ngủ (chỉ để xếp sổ tay, không khóa giờ)
 /** Việc thuộc lúc nào trong ngày: theo khung giờ của nhiệm vụ; không có khung giờ thì theo bản chất việc. */
 export function dayPart(task) {
+  if (task.flow?.step === 'confirm') return 'morning'                         // việc hai bước đang chờ xác nhận
   const window = task.window
   if (window?.start && window?.end) {
     if (minutes(window.start) >= minutes('18:00')) return 'evening'
@@ -223,6 +224,8 @@ export function dayPart(task) {
 export function taskStatus(task, now) {
   if (task.completed) return { key: 'done', text: 'Đã làm hôm nay' }
   if (task.startedAt) return { key: 'running', text: 'Đang đếm giờ' }
+  if (task.flow?.step === 'confirm') return { key: 'open', text: 'Chờ bạn xác nhận' }
+  if (task.flow?.step === 'waiting') return { key: 'closed', text: 'Đã ghi, chờ xác nhận' }
   const window = task.window
   if (task.available) return { key: 'open', text: window ? `Đang mở đến ${window.end}` : 'Đang mở' }
   if (window?.start && minutes(now) < minutes(window.start)) return { key: 'later', text: `Mở từ ${window.start}` }

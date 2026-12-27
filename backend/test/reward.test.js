@@ -86,9 +86,10 @@ test('normalizeSettings keeps one shared cap, distinct friendly names and a sane
   assert.throws(() => normalizeSettings({ unit_name: '' }), /Tên đơn vị/)
 })
 
-test('yellow tasks are official; red and green stay placeholders with equal points', () => {
-  assert.ok(SEED_TASKS.every(task => task.is_placeholder === !task.audience.includes('yellow')))
-  assert.equal(new Set(SEED_TASKS.filter(task => !task.audience.includes('yellow')).map(task => task.points)).size, 1)
+test('yellow and red tasks are official with the points of the owner document; green stays a placeholder set', () => {
+  assert.ok(SEED_TASKS.every(task => task.is_placeholder === task.audience.includes('green')))
+  assert.equal(new Set(SEED_TASKS.filter(task => task.audience.includes('green')).map(task => task.points)).size, 1)
+  assert.deepEqual(SEED_TASKS.filter(task => task.audience.includes('red')).map(task => [task.code, task.points]), [['R-01', 30], ['R-02', 25], ['R-03', 20], ['R-04', 35], ['R-05', 20]])
   assert.deepEqual([...new Set(SEED_TASKS.flatMap(task => task.audience))].sort(), ['green', 'red', 'yellow'])
   for (const task of SEED_TASKS) assert.doesNotThrow(() => normalizeTask(task), task.code)
 })
@@ -106,7 +107,7 @@ test('today lists only the tasks for the profile group with the friendly name an
   const view = await service.today(PROFILE)
   assert.equal(view.enabled, true); assert.equal(view.group.tier, 'red'); assert.equal(view.group.label, 'Gói Đồng hành')
   assert.deepEqual(view.tasks.map(task => task.code), ['R-01', 'R-02', 'R-03', 'R-04', 'R-05'])
-  assert.ok(view.tasks.every(task => task.placeholder === true))
+  assert.ok(view.tasks.every(task => task.placeholder === false))
   assert.deepEqual([view.day.cap, view.week.cap, view.balance], [85, 250, 0])
   const green = await (await boot({ band: 0 })).service.today(PROFILE)
   assert.deepEqual(green.tasks.map(task => task.code), ['G-01', 'G-02', 'G-03'])
@@ -114,7 +115,7 @@ test('today lists only the tasks for the profile group with the friendly name an
 })
 
 test('hidden tasks disappear and a time window makes a task unavailable (not hidden) outside its hours', async () => {
-  const { db, service } = await boot({ band: 1, now: '2026-11-17T01:00:00Z' })           // 08:00 giờ VN: ngoài khung 11–14 của Y-01
+  const { db, service } = await boot({ band: 1, now: '2026-11-17T01:00:00Z' })           // 08:00 giờ VN: ngoài khung 11–14 của Y-01 (bản mẫu đầu)
   assert.equal((await service.today(PROFILE)).tasks.find(task => task.code === 'Y-01').available, false)
   assert.equal((await service.today(PROFILE)).tasks.find(task => task.code === 'Y-02').available, true)
   db.rowsOf('reward_tasks').find(task => task.code === 'Y-02').is_active = false
@@ -182,10 +183,13 @@ test('a task outside the profile group or inactive cannot be completed', async (
 })
 
 test('time-window tasks are rejected outside their hours and accepted inside', async () => {
-  const early = await boot({ band: 2, now: '2026-11-17T05:00:00Z' })                      // 12:00, ngoài khung 22:30–23:59 của R-02
-  await assert.rejects(early.service.complete(PROFILE, 'R-02', { confirmed: true }), /22:30–23:59/)
+  const night = { code: 'T-W', name: 'Việc buổi tối', audience: ['red'], points: 10, window_start: '22:30', window_end: '23:59' }
+  const early = await boot({ band: 2, now: '2026-11-17T05:00:00Z' })                      // 12:00, ngoài khung 22:30–23:59
+  await early.service.createTask(night, ADMIN)
+  await assert.rejects(early.service.complete(PROFILE, 'T-W', { confirmed: true }), /22:30–23:59/)
   const late = await boot({ band: 2, now: '2026-11-17T16:00:00Z' })                       // 23:00 giờ VN
-  assert.equal((await late.service.complete(PROFILE, 'R-02', { confirmed: true })).points, 10)
+  await late.service.createTask(night, ADMIN)
+  assert.equal((await late.service.complete(PROFILE, 'T-W', { confirmed: true })).points, 10)
 })
 
 test('timer tasks need a server-side start and the minimum elapsed time', async () => {
@@ -195,9 +199,9 @@ test('timer tasks need a server-side start and the minimum elapsed time', async 
   setNow('2026-11-17T05:01:00Z')
   await assert.rejects(service.complete(PROFILE, 'R-03', {}), /còn 120 giây/)
   setNow('2026-11-17T05:03:00Z')
-  assert.equal((await service.complete(PROFILE, 'R-03', {})).points, 10)
+  assert.equal((await service.complete(PROFILE, 'R-03', {})).points, 20)
   assert.equal(db.rowsOf('reward_task_starts').length, 0, 'the start record is consumed')
-  await assert.rejects(service.start(PROFILE, 'R-02'), /không cần bắt đầu/)
+  await assert.rejects(service.start(PROFILE, 'R-05'), /không cần bắt đầu/)
 })
 
 test('restarting a timer resets the clock, so completing early after a restart is rejected', async () => {
@@ -206,7 +210,7 @@ test('restarting a timer resets the clock, so completing early after a restart i
   await assert.rejects(service.complete(PROFILE, 'R-03', {}), /còn 170 giây/)
 })
 
-test('timer tasks with a window cannot start outside it (nap only 11:00–14:00)', async () => {
+test('timer tasks with a window cannot start outside it (nap only 11:00–14:00 in this fixture)', async () => {
   const { service } = await boot({ band: 1, now: '2026-11-17T01:00:00Z' })
   await assert.rejects(service.start(PROFILE, 'Y-01'), /11:00–14:00/)
 })
@@ -216,8 +220,9 @@ test('count and choice tasks store only a number or a choice label, never any ty
   await assert.rejects(service.complete(PROFILE, 'R-05', { count: 3 }), /ít nhất 12 ký tự/)
   await assert.rejects(service.complete(PROFILE, 'R-05', { count: 'abc' }), /ít nhất/)
   await service.complete(PROFILE, 'R-05', { count: 40, text: 'nội dung riêng tư', content: 'bí mật' })
-  await assert.rejects(service.complete(PROFILE, 'R-01', { choice: 'khác' }), /không hợp lệ/)
-  await service.complete(PROFILE, 'R-01', { choice: 'Nhờ người giúp' })
+  await service.createTask({ code: 'T-C', name: 'Chọn một việc', audience: ['red'], points: 10, completion_type: 'choice', choices: ['Hoãn một việc', 'Nhờ người giúp'] }, ADMIN)
+  await assert.rejects(service.complete(PROFILE, 'T-C', { choice: 'khác' }), /không hợp lệ/)
+  await service.complete(PROFILE, 'T-C', { choice: 'Nhờ người giúp' })
   const serialized = JSON.stringify(db.rowsOf('reward_completions'))
   assert.ok(!serialized.includes('riêng tư') && !serialized.includes('bí mật'))
   assert.deepEqual(db.rowsOf('reward_completions').map(({ meta: { survey, ...rest } }) => { assert.ok(survey); return rest }), [{ count: 40 }, { choice: 'Nhờ người giúp' }])

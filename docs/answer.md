@@ -310,3 +310,11 @@ Nếu triển khai sau này, cần có cơ chế chống nhận thưởng trùng
 8. Phân biệt rõ chức năng hỗ trợ hành vi với chức năng sàng lọc tâm lý.
 9. Thiết kế toàn bộ reward system theo hướng module hóa, có thể mở rộng mà không ảnh hưởng đến Progress Tracking, Survey System và các chức năng hiện có.
 10. Các tính năng liên quan đến học sinh chưa thành niên phải tuân thủ quy trình đạo đức và bảo vệ dữ liệu phù hợp.
+
+## Bổ sung 2026-12-27 (chủ dự án): cách xếp vùng mới và nhiệm vụ vùng Đỏ
+
+Nguồn: `Cach_tinh_diem_moi_va_giai_phap_moi.md` và trả lời của chủ dự án cùng ngày. Đây là **ngoại lệ có ghi ngày**; các nguyên tắc bất biến giữ nguyên câu chữ.
+
+1. Vùng tính chung PSQI và HCL-32. Xanh: không có nguy cơ; Vàng: một trong hai (PSQI > 5 hoặc HCL-32 ≥ 14); Đỏ: cả hai. PSQI ≤ 5 kèm HCL-32 ≥ 14 là **Vàng**.
+2. Mới làm một bài thì xếp tạm theo bài đó; Đỏ chỉ khi có cả hai.
+3. Ngoại lệ so với quyết định cũ "không giám sát thời gian online": đếm lượt mở lại app sau giờ chốt (R-02) và cờ ngầm chọn quá nhanh (R-01) làm **đúng như tài liệu**. Code đã có nhưng **đang tắt** (`backend/config/intervention.json`, `signals`) cho tới khi nội dung đồng ý được cập nhật và ghi tên người xác nhận, ngày.

@@ -248,3 +248,13 @@ Tách ra từ `CLAUDE.md`. Mỗi mục: đã làm gì, file/migration, cách ki�
 - **Thêm:** header bảo mật (X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy), tắt `x-powered-by`.
 - **Không đổi, ghi nhận:** `npm audit` 2 lỗi cao (unzipper, archiver qua exceljs 4.4.0); bản sửa duy nhất là hạ exceljs xuống 1.7 (phá vỡ). Ứng dụng chỉ ghi xlsx, không giải nén tệp tải lên, nên đường khai thác không dùng tới. JWT 7 ngày không bị thu hồi khi xóa tài khoản (trang admin vẫn kiểm tra lại quyền). Cookie chỉ `secure` khi `NODE_ENV=production`. Trần Sao chỉ an toàn trong một tiến trình. Quét XSS mẫu: dữ liệu người dùng đều qua `esc()`/`textContent`.
 - `npm test` 271/271; server tạm cổng 3999: header có đủ, `a%` → 401.
+
+#### Cách tính vùng mới và nhiệm vụ Đỏ theo `Cach_tinh_diem_moi_va_giai_phap_moi.md` (2026-12-27)
+
+- Vùng tính chung PSQI + HCL-32 (`services/zones.js`, `config/intervention.json`); thay việc giữ nhóm vàng PSQI. R-01/R-02/R-04 thành hai bước (`services/task-flows.js`, không cần migration); R-05 thêm đường ghi giấy; R-03 nền tối, âm thanh/rung, tạm dừng khi rời lâu. Thống kê thêm phút ngủ, lượt mở lại, cờ. Y-01 đổi khung 12:00–14:30.
+- Sửa khi rà: R-01 bắt đầu sau 18:00 chỉ xác nhận từ sáng hôm sau (trước đó bấm liền hai bước được); chế độ im lặng chặn cả lời nhắc trong trang và nút gợi ý trong làng.
+- Trải nghiệm: việc chờ xác nhận lên đầu và có viền, việc đã xong xuống cuối và thu gọn; ô ghi giấy cùng hàng với chữ, ô chạm ≥44px; bị trần điểm cắt bớt thì nói rõ; nút bỏ lượt gọn lại.
+- Kiểm: `npm test` 284/284; Chrome headless + DB giả ở 1440/820/390 (đủ R-01…R-05 qua hai ngày, 3D, không lỗi JS, không tràn ngang).
+- Rà lần hai: thông báo chạm trần nói đúng ngày (Sao bước xác nhận tính cho hôm qua), thế giới 3D cũng giải thích; `flow.earlier`/`earlier` từ máy chủ; ngủ dậy xác nhận đứng đầu; có việc chờ thì danh sách lên trên ví. Chạy lại harness với đúng cấu hình sẽ phát hành (tín hiệu tắt): trình duyệt không gửi thời gian chọn hay lượt mở lại, `meta` không có `reopens`/`quick_choice`. Code mới khởi động với DB thật (`/api/public/default-survey` 200). Khi commit phải thêm tường minh các file mới (`config/intervention.json`, `zones.js`, `task-flows.js`, `scoring-update.js`).
+- DB thật (đã sao lưu `backend/.backups/before-scoring-2026-12-27.json`): áp 7 dòng rồi phát hiện bản Vercel dùng chung DB và chạy code cũ, nên **hoàn tác R-01…R-05**; chỉ còn Y-01 và bản sao HCL-32 đổi khung giờ. Không có lượt hoàn thành nhiệm vụ Đỏ nào sau 2026-11-27.
+- **Chưa làm:** đưa code lên Vercel, rồi `node scripts/apply-scoring-2026-12.js --apply`; bật `signals` (cần cập nhật đồng ý); kênh hỗ trợ PSQI thật. Chưa thử trên điện thoại thật; chưa commit.

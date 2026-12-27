@@ -7,7 +7,7 @@ import { HttpError } from '../middleware/auth.js'
 import { currentGroup, localParts, DEFAULT_SETTINGS } from './reward.js'
 
 export const TYPE_LABELS = Object.freeze({ self_report: 'Tự báo cáo', timer: 'Đếm giờ', count_chars: 'Đếm ký tự', choice: 'Chọn một câu trả lời' })
-export const DETAIL_HEADERS = ['Mã người tham gia', 'Mã nhiệm vụ', 'Tên nhiệm vụ', 'Cách hoàn thành', 'Câu trả lời', 'Số ký tự', 'Điểm nhận', 'Ngày (giờ VN)', 'Giờ (giờ VN)', 'Thời điểm (ISO)']
+export const DETAIL_HEADERS = ['Mã người tham gia', 'Mã nhiệm vụ', 'Tên nhiệm vụ', 'Cách hoàn thành', 'Câu trả lời', 'Số ký tự', 'Điểm nhận', 'Ngày (giờ VN)', 'Giờ (giờ VN)', 'Thời điểm (ISO)', 'Phút ngủ', 'Lượt mở lại sau giờ chốt', 'Cờ']
 export const SUMMARY_HEADERS = ['Mã nhiệm vụ', 'Tên nhiệm vụ', 'Cách hoàn thành', 'Lượt', 'Người', 'Mục', 'Giá trị']
 export const NO_ANSWER = 'Không trả lời'
 const MISSING = ['42P01', 'PGRST205', 'PGRST204']
@@ -69,7 +69,8 @@ export function createTaskStatsService(db, { secret = () => process.env.TRACKING
       return query.order('completed_at', { ascending: true }).order('id', { ascending: true })
     })
     const byId = new Map(tasks.map(task => [task.id, task]))
-    const direct = row => byId.get(row.task_id)?.survey_id || row.meta?.survey
+    // Vùng gộp PSQI + HCL-32: lượt làm nhiệm vụ chung thuộc cả hai khảo sát đã quyết định vùng (meta.surveys)
+    const direct = row => byId.get(row.task_id)?.survey_id || (row.meta?.surveys?.includes(surveyId) ? surveyId : row.meta?.survey)
     // Bản ghi cũ của nhiệm vụ chung không kèm mã khảo sát: dựng lại khảo sát quyết định nhóm tại đúng thời điểm hoàn thành.
     const unmarked = [...new Set(completions.filter(row => !direct(row)).map(row => row.profile_id))]
     const sessions = unmarked.length ? await inChunks(unmarked, slice => db.from('tracking_sessions').select('profile_id,survey_id,band,band_thresholds,completed_at').in('profile_id', slice).order('completed_at', { ascending: true })) : []
@@ -85,7 +86,9 @@ export function createTaskStatsService(db, { secret = () => process.env.TRACKING
       participant: pseudonym(surveyId, completion.profile_id), task: completion.task_code, taskName: definition?.name || completion.task_code,
       type: definition?.completion_type || '', answer: completion.meta?.choice ?? '', count: completion.meta?.count ?? null, points: completion.points,
       date: completion.local_date, time: `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`,
-      completedAt: new Date(completion.completed_at).toISOString()
+      completedAt: new Date(completion.completed_at).toISOString(),
+      sleepMinutes: completion.meta?.sleepMinutes ?? null, reopens: completion.meta?.reopens ?? null,
+      flags: [...(completion.meta?.flags || []), ...(completion.meta?.paper ? ['paper'] : [])].join(', ')          // chỉ nhà nghiên cứu thấy
     }
   }
 
@@ -131,7 +134,7 @@ export function createTaskStatsService(db, { secret = () => process.env.TRACKING
   }
 
   const record = (headers, values) => Object.fromEntries(headers.map((header, i) => [header, values[i]]))
-  const detailRecord = row => record(DETAIL_HEADERS, [row.participant, row.task, row.taskName, TYPE_LABELS[row.type] || row.type, row.answer, row.count ?? '', row.points, row.date, row.time, row.completedAt])
+  const detailRecord = row => record(DETAIL_HEADERS, [row.participant, row.task, row.taskName, TYPE_LABELS[row.type] || row.type, row.answer, row.count ?? '', row.points, row.date, row.time, row.completedAt, row.sleepMinutes ?? '', row.reopens ?? '', row.flags])
   /** Bảng tổng hợp dạng dài (mỗi dòng một số đo) để dùng thẳng trong phần mềm phân tích. */
   const summaryRecords = tasks => tasks.flatMap(item => {
     const head = [item.task, item.name, TYPE_LABELS[item.type] || item.type, item.total, item.participants]

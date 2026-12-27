@@ -20,7 +20,7 @@ const Tracking = (() => {
   const fmtDateTime = v => (v ? new Date(v).toLocaleString('vi-VN', { dateStyle: 'medium', timeStyle: 'short' }) : '—')
   const fmtScore = v => (v === null || v === undefined ? '—' : Number(v).toLocaleString('vi-VN', { maximumFractionDigits: 2 }))
   function maybeShowLocalReminder(enabled) {
-    if (!enabled || !('Notification' in window) || Notification.permission !== 'granted') return
+    if (!enabled || !('Notification' in window) || Notification.permission !== 'granted' || window.RewardGames?.quietActive()) return
     const date = new Date(), key = `brainst0rm-reminder-${date.getFullYear()}-${date.getMonth()+1}-${date.getDate()}`
     try { if (localStorage.getItem('brainst0rm-reminder-notifications') !== 'enabled' || localStorage.getItem('brainst0rm-reminder-last') === key) return } catch { return }
     try {
@@ -237,6 +237,7 @@ const Tracking = (() => {
 
   function taskAction(task) {
     if (task.completed) return `<p class="tk-done-note">${svg('check')}Bạn đã hoàn thành nhiệm vụ này hôm nay</p>`
+    if (task.flow) return window.RewardGames.flowAction(task)
     if (!task.available) return `<p class="tk-hint">Nhiệm vụ này làm được trong khung giờ ${esc(task.window?.start || '')}–${esc(task.window?.end || '')}.</p>`
     if (task.completionType === 'timer') {
       const started = task.startedAt || null                    // máy chủ giữ mốc bắt đầu, tải lại trang không mất
@@ -261,8 +262,14 @@ const Tracking = (() => {
   /** Câu hỏi sau nhiệm vụ đếm giờ: không bắt buộc, không đổi điểm, chỉ lưu nhãn đã chọn. */
   const followUp = task => `<fieldset class="tk-followup"><legend>Bạn thấy thế nào sau đó? <small>(không bắt buộc)</small></legend>${task.choices.map(choice => `<label class="tk-check"><input type="radio" name="tk-after-${esc(task.code)}" value="${esc(choice)}"><span>${esc(choice)}</span></label>`).join('')}</fieldset>`
 
+  /** Việc chờ xác nhận lên đầu (sáng hôm sau mở ra là thấy), rồi việc đang mở, chưa đến giờ, đã xong. Cùng bậc giữ thứ tự nghiên cứu. */
+  const taskRank = task => task.completed ? 3 : task.flow?.step === 'confirm' ? (task.flow.kind === 'sleep_log' ? -1 : 0) : task.available ? 1 : 2          // ngủ dậy xác nhận trước: giờ bấm là giờ dậy
+  const byUrgency = tasks => [...tasks].sort((a, b) => taskRank(a) - taskRank(b))
+
   function taskCard(task, unit) {
-    return `<article class="tk-card tk-task ${task.completed ? 'is-done' : ''}" data-task="${esc(task.code)}">
+    const confirm = !task.completed && task.flow?.step === 'confirm'
+    return `<article class="tk-card tk-task ${task.completed ? 'is-done' : ''}${confirm ? ' is-confirm' : ''}" data-task="${esc(task.code)}">
+      ${confirm ? '<span class="chip tk-confirm-flag">Chờ bạn xác nhận</span>' : ''}
       <div class="tk-task-head"><h2>${esc(task.name)}</h2><span class="chip c-run">+${task.points} ${esc(unit.icon)}</span></div>
       <p>${esc(task.description)}</p>${task.instructions ? `<p class="tk-hint">${esc(task.instructions)}</p>` : ''}
       ${window.Village?.mechanismFor(task.code) ? `<details class="tk-why"><summary>Vì sao việc này có ích?</summary><p>${esc(window.Village.mechanismFor(task.code))}</p></details>` : ''}
@@ -286,8 +293,9 @@ const Tracking = (() => {
           ${meter('Hôm nay', data.day)}${meter('Tuần này', data.week)}
           <p class="tk-hint">Mỗi ngày và mỗi tuần có một mức tối đa chung để việc tích điểm không thành áp lực. Điểm đã nhận luôn được giữ.</p></section>
         ${streak}`
-      const cards = () => `<div class="tk-task-list">${data.tasks.length ? data.tasks.map(task => taskCard(task, unit)).join('') : emptyState('Chưa có nhiệm vụ cho gói của bạn', 'Nhà nghiên cứu sẽ bổ sung sớm.', '', 'inbox')}</div>`
-      return list === null ? `${wallet}${cards()}${support}` : `${list}${wallet}${support}`        // sổ tay: gợi ý nằm trên cùng
+      const cards = () => `<div class="tk-task-list">${data.tasks.length ? byUrgency(data.tasks).map(task => taskCard(task, unit)).join('') : emptyState('Chưa có nhiệm vụ cho gói của bạn', 'Nhà nghiên cứu sẽ bổ sung sớm.', '', 'inbox')}</div>`
+      const waiting = data.tasks.some(task => !task.completed && task.flow?.step === 'confirm')          // đang chờ xác nhận: đưa việc lên trên ví
+      return list === null ? (waiting ? `${cards()}${wallet}${support}` : `${wallet}${cards()}${support}`) : `${list}${wallet}${support}`        // sổ tay: gợi ý nằm trên cùng
   }
 
   /* =====================================================================
@@ -440,7 +448,7 @@ const Tracking = (() => {
     const avatar = V.cleanAvatar(data.avatar)
     const tasks = today.enabled ? today.tasks : []
     const doneCount = tasks.filter(task => task.completed).length
-    const nextTask = tasks.find(task => !task.completed && task.available && task.name) || tasks.find(task => !task.completed && task.name) || null        // gợi ý việc đang mở trước
+    const nextTask = byUrgency(tasks).find(task => !task.completed && task.flow?.step === 'confirm') || tasks.find(task => !task.completed && task.available && task.name) || tasks.find(task => !task.completed && task.name) || null        // gợi ý việc đang mở trước
     const gained = game.lastStars !== null && data.stars > game.lastStars ? data.stars - game.lastStars : 0
     game.lastStars = data.stars
 
@@ -480,7 +488,7 @@ const Tracking = (() => {
       </header>
       ${today.enabled ? `<button type="button" class="gw-tracker" data-open="quests"><span class="gw-tracker-title">${gi('quest')}${is3d ? 'Sổ tay' : 'Việc hôm nay'}</span><span class="gw-tracker-count"><b>${doneCount}</b>/${tasks.length}</span>
         <span class="gw-tracker-bar" aria-hidden="true"><i style="width:${tasks.length ? doneCount / tasks.length * 100 : 0}%"></i></span></button>` : ''}
-      <div class="gw-bubble" id="gw-bubble" role="status"><div class="gw-bubble-text"><span>${esc(V.greeting(data, hour))}</span>${nextTask ? `<button type="button" class="gw-coach-go" ${is3d ? `data-open="activity" data-arg="${esc(nextTask.code)}"` : 'data-open="quests"'}>${gi('quest')}<span>Xem việc nhỏ<span class="gw-coach-name">: ${esc(nextTask.name)}</span></span></button>` : ''}</div><button type="button" aria-label="Ẩn lời chào" id="gw-bubble-x">${gi('close')}</button></div>
+      <div class="gw-bubble" id="gw-bubble" role="status"><div class="gw-bubble-text"><span>${esc(V.greeting(data, hour))}</span>${nextTask && !window.RewardGames?.quietActive() ? `<button type="button" class="gw-coach-go" ${is3d ? `data-open="activity" data-arg="${esc(nextTask.code)}"` : 'data-open="quests"'}>${gi('quest')}<span>Xem việc nhỏ<span class="gw-coach-name">: ${esc(nextTask.name)}</span></span></button>` : ''}</div><button type="button" aria-label="Ẩn lời chào" id="gw-bubble-x">${gi('close')}</button></div>
       <nav class="gw-actions" aria-label="Chức năng trong game">
         <button type="button" data-open="quests">${gi('quest')}<span>${is3d ? 'Sổ tay' : 'Nhiệm vụ'}</span>${tasks.length - doneCount > 0 ? `<em class="gw-badge" aria-label="${tasks.length - doneCount} việc chưa làm">${tasks.length - doneCount}</em>` : ''}</button>
         <button type="button" data-open="bag">${gi('bag')}<span>Túi đồ</span></button>
@@ -555,7 +563,7 @@ const Tracking = (() => {
     const unit = data.unit
     const refresh = () => gameView(kind, arg)
     const support = today.support ? `<section class="gw-note gw-support">${gi('heart')}<div><b>Bạn cần người đồng hành?</b><p>${esc(today.support)}</p></div></section>` : ''
-    const taskList = list => list.length ? `<div class="tk-task-list">${list.map(task => taskCard(task, unit)).join('')}</div>` : ''
+    const taskList = list => list.length ? `<div class="tk-task-list">${byUrgency(list).map(task => taskCard(task, unit)).join('')}</div>` : ''
 
     if (kind === 'quests') {
       const journal = today.enabled && game.data.world ? window.WorldUI?.journalHtml(unit) : null        // 3D: sổ tay gợi ý thay cho danh sách
@@ -727,11 +735,17 @@ const Tracking = (() => {
         $('[data-plan-count]', group).textContent = `${count} / ${min} ký tự; chỉ tổng số được gửi`
         $('[data-act=complete]', group).disabled = count < min || fields.some(field => !field.value.trim())
       })
-      $$('.tk-choices', root).forEach(group => { $('[data-act=complete]', group.closest('.tk-task')).disabled = !$('input:checked', group) })
+      $$('.tk-choices:not(.tk-flow-choices)', root).forEach(group => { $('[data-act=complete]', group.closest('.tk-task')).disabled = !$('input:checked', group) })
+      $$('.tk-flow-choices', root).forEach(group => {
+        const card = group.closest('.tk-task'), gated = $('[data-need-choice]', card)
+        card.dataset.shown ||= Date.now()
+        if (gated) gated.disabled = !$('input:checked', group)
+      })
+      $$('.tk-paper', root).forEach(group => { $('[data-act=paper]', group).disabled = $$('[data-paper-tap]', group).some(box => !box.checked) })
     }
     root.oninput = sync; root.onchange = sync; sync()
     const tick = () => $$('[data-timer]', root).forEach(box => {
-      const elapsed = (Date.now() - new Date(box.dataset.started)) / 1000
+      const elapsed = (Date.now() - new Date(box.dataset.started)) / 1000 - (window.RewardGames?.pausedSeconds(box.dataset.started) || 0)
       const left = Number(box.dataset.min) - elapsed
       $('.tk-clock', box).textContent = left > 0 ? clockText(left) : 'Đủ giờ'
       $('[data-act=complete]', box).disabled = left > 0
@@ -739,7 +753,9 @@ const Tracking = (() => {
       if (breathing) {
         const phase = RewardGames.phaseAt(elapsed)
         $('[data-game-phase]', breathing).textContent = phase.label
-        $('.tk-breath-orb', breathing).dataset.phase = phase.key
+        const orb = $('.tk-breath-orb', breathing)
+        if (orb.dataset.phase !== phase.key && left > 0) RewardGames.cue(phase.key)
+        orb.dataset.phase = phase.key
       }
       const progress = $('[data-rest-progress]', box)
       if (progress) {
@@ -748,7 +764,9 @@ const Tracking = (() => {
         progress.setAttribute('aria-valuenow', String(Math.floor(percent)))
       }
     })
-    tick(); taskTicker = setInterval(() => { if (!root.isConnected) clearInterval(taskTicker); else tick() }, 1000)
+    const breathingNow = () => root.isConnected && Boolean($('[data-game-breathing]', root))
+    window.RewardGames?.keepAwake(breathingNow())
+    tick(); taskTicker = setInterval(() => { if (!root.isConnected) { clearInterval(taskTicker); window.RewardGames?.keepAwake(false) } else tick() }, 1000)
     root.onclick = async event => {
       const restButton = event.target.closest('[data-rest-card]')
       if (restButton && !restButton.disabled) {
@@ -760,26 +778,35 @@ const Tracking = (() => {
         } catch (error) { restore(); toast(error.message, 'error') }
         return
       }
+      const sound = event.target.closest('[data-sound]')
+      if (sound) return RewardGames.toggleSound(sound)
       const button = event.target.closest('[data-act]')
       if (!button || button.disabled) return
       const code = button.dataset.code, task = button.closest('.tk-task')
       const restore = setButtonLoading(button, button.dataset.act === 'start' ? 'Đang bắt đầu…' : 'Đang ghi nhận…')
       try {
+        const def = data.tasks.find(item => item.code === code)
         if (button.dataset.act === 'start') {
+          RewardGames.unlockAudio()                                                   // âm thanh chỉ mở được ngay lúc bấm
           await tapi('POST', `/track/rewards/tasks/${encodeURIComponent(code)}/start`)
+          if (def.flow) RewardGames.flowStarted(def, task)
         } else if (button.dataset.act === 'cancel') {
           await tapi('POST', `/track/rewards/tasks/${encodeURIComponent(code)}/cancel`)
-          toast('Đã dừng bài thở. Bạn có thể quay lại khi thấy phù hợp.')
+          if (def.flow) RewardGames.clearFlow(code)
+          toast(def.flow ? 'Đã bỏ lượt này. Lúc nào sẵn sàng thì làm lại.' : 'Đã dừng bài thở. Bạn có thể quay lại khi thấy phù hợp.')
         } else {
-          const def = data.tasks.find(item => item.code === code)
-          const body = def.completionType === 'self_report' ? { confirmed: true }
+          const body = button.dataset.act === 'paper' ? { paper: true, taps: $$('[data-paper-tap]:checked', task).length }
+            : def.flow ? RewardGames.flowBody(def, task)
+            : def.completionType === 'self_report' ? { confirmed: true }
             : def.game === 'three_plans' ? { count: RewardGames.countPlans(task) }
             : def.completionType === 'count_chars' ? { count: $('textarea', task).value.length }
             : def.completionType === 'choice' ? { choice: $('input:checked', task)?.value }
             : $('.tk-followup input:checked', task) ? { choice: $('.tk-followup input:checked', task).value } : {}
+          if (def.game === 'three_plans') $$('[data-plan-field]', task).forEach(field => { field.value = '' })        // chữ đã gõ bị xóa ngay, không gửi đi
           const result = await tapi('POST', `/track/rewards/tasks/${encodeURIComponent(code)}/complete`, body)
+          if (def.flow) RewardGames.clearFlow(code)
           const staged = await window.WorldUI?.celebrateTask(code, result)          // 3D: nhân vật trao Sao và nói lời cảm ơn
-          if (!staged) toast(result.duplicate ? 'Nhiệm vụ này đã được ghi nhận rồi' : result.points > 0 ? `Cảm ơn bạn! +${result.points} ${data.unit.icon}` : 'Đã ghi nhận. Hôm nay bạn đã đạt mức tối đa, nhưng việc bạn làm vẫn được trân trọng')
+          if (!staged) toast(result.duplicate ? 'Nhiệm vụ này đã được ghi nhận rồi' : [result.points > 0 ? `Cảm ơn bạn! +${result.points} ${data.unit.icon}.` : 'Đã ghi nhận.', RewardGames.capNote(result)].filter(Boolean).join(' '))
           if (!staged && !result.duplicate) { RewardGames.celebrate(task); await new Promise(resolve => setTimeout(resolve, 650)) }
           if (staged && !root.isConnected) return
           if (staged && game.panel === null) return gameView(null)                   // đã đóng bảng giữa chừng: chỉ làm mới số liệu
@@ -919,7 +946,7 @@ const Tracking = (() => {
       const data = await tapi('GET', '/track/me')
       let showReminder = false, hasStudentAccount = false
       try { hasStudentAccount = Boolean((await tapi('GET', '/track/account')).account) } catch { /* chưa có bảng tài khoản */ }
-      try { const prefs = await tapi('GET', '/track/rewards/inventory'); showReminder = prefs.enabled && prefs.remindersEnabled } catch { /* reward inventory may not be configured for this profile */ }
+      try { const prefs = await tapi('GET', '/track/rewards/inventory'); showReminder = prefs.enabled && prefs.remindersEnabled && !window.RewardGames?.quietActive() } catch { /* reward inventory may not be configured for this profile */ }
       maybeShowLocalReminder(showReminder)
       const gameCard = hasStudentAccount
         ? `<a class="tk-card tk-game-link" href="#/track/village"><span class="tk-shortcut-icon" aria-hidden="true">${svg('home')}</span><span><b>Vào game Làng nhỏ</b><small>Làm việc nhỏ, xây làng, tùy chỉnh nhân vật của bạn.</small></span></a>`
@@ -1103,14 +1130,13 @@ const Tracking = (() => {
     const canReadStats = role === 'owner' || role === 'researcher'                // khớp quyền của API xuất dữ liệu
     const hcl = instruments.find(item => item.id === 'hcl32')
     const hclApplied = bands.enabled && hcl && String(bands.cutoffs) === String(hcl.publishedBands.cutoffs)
-    const psqi = data.psqiThresholds, usesPsqi = instruments.some(item => item.id === 'psqi')
-    const psqiNotice = !usesPsqi || !psqi ? '' : `<div class="notice" role="note">${svg('alert')}<div><strong>${psqi.confirmed ? `Ngưỡng PSQI đã xác nhận: ${psqi.cutoffs.join(' và ')}` : 'Nhóm vàng của PSQI đang tắt'}</strong><span>${psqi.confirmed
-      ? 'Học sinh chỉ vào nhóm vàng khi khảo sát được lưu đúng ba mức với hai ngưỡng này.'
-      : 'Ngưỡng ba mức chính thức chưa được xác nhận trong backend/config/psqi-bands.json. Học sinh PSQI rơi vào mức giữa chưa có nhiệm vụ cho đến khi có ngưỡng được xác nhận.'}</span></div></div>`
+    // PSQI và HCL-32 xếp vùng gộp ở máy chủ (zones.js); mức điểm của riêng khảo sát chỉ dùng cho màn kết quả và hộp hỗ trợ
+    const zones = data.zoneRules, inZones = zones && instruments.some(item => item.id === 'psqi' || item.id === 'hcl32')
+    const zoneNotice = !inZones ? '' : `<div class="notice" role="note">${svg('alert')}<div><strong>Nhiệm vụ xếp theo cả PSQI và HCL-32</strong><span>Xanh: PSQI dưới ${zones.psqiPoorFrom} và HCL-32 dưới ${zones.hclHighFrom}. Vàng: chỉ một trong hai (kể cả khi mới làm một bài). Đỏ: cả PSQI từ ${zones.psqiPoorFrom} và HCL-32 từ ${zones.hclHighFrom}. Chia mức điểm bên dưới chỉ quyết định màn kết quả sau khi nộp và hộp hỗ trợ.</span></div></div>`
     shell('tracking', `<nav class="research-back" aria-label="Điều hướng"><a href="#/builder/${esc(surveyId)}">← Về trình tạo</a>${role !== 'owner' ? `<span class="role-badge">${role === 'admin' ? 'Quản trị viên · chỉ xem' : role === 'researcher' ? 'Researcher · chỉ xem' : role === 'viewer' ? 'Chỉ xem' : 'Reviewer · chỉ xem'}</span>` : ''}</nav>
       <div class="head"><div><span class="eyebrow">Theo dõi tiến triển</span><h1>${esc(survey.title)}</h1>
         <p><span class="chip ${config?.enabled ? 'c-run' : 'c-end'}">${config?.enabled ? 'Đang bật' : 'Đang tắt'}</span>${config ? ` · phiên bản đồng ý ${config.consentVersion}` : ' · mặc định tắt cho mọi khảo sát'}</p></div></div>
-      ${publicLink}${psqiNotice}
+      ${publicLink}${zoneNotice}
       ${config?.warnings?.length ? `<div class="notice" role="alert">${svg('alert')}<div><strong>Cần kiểm tra cấu hình chấm điểm</strong><span>${config.warnings.map(esc).join('<br>')}</span></div></div>` : ''}
       <section class="a-section">${summaryHtml(config ? summary : null)}</section>
       <form id="tk-config" class="card tk-config" novalidate ${canEdit ? '' : 'aria-disabled="true"'}>
@@ -1168,7 +1194,7 @@ const Tracking = (() => {
         </fieldset></form>
       <section class="card tk-sched" id="tk-sched" aria-labelledby="tk-sched-h"><h2 id="tk-sched-h">Nhiệm vụ và lịch</h2><div id="tk-sched-body">${loadingBlock()}</div></section>
       ${canReadStats ? `<section class="card tk-stats" id="tk-stats" aria-labelledby="tk-stats-h"><h2 id="tk-stats-h">Thống kê câu trả lời nhiệm vụ</h2><div id="tk-stats-body">${loadingBlock()}</div></section>` : ''}`)
-    loadSchedule(surveyId, { yellow: instruments.some(item => item.id === 'hcl32' || item.id === 'psqi'), psqiHold: usesPsqi && !psqi?.confirmed })
+    loadSchedule(surveyId, { yellow: Boolean(inZones) })
     if (canReadStats) loadStats(surveyId)
 
     const form = $('#tk-config')
@@ -1388,8 +1414,7 @@ const Tracking = (() => {
     $('#tk-sched-add').onclick = () => addTask(undefined)
     const yellowButton = $('#tk-sched-yellow')
     if (yellowButton) yellowButton.onclick = async () => {
-      const others = tiers.filter(tier => tier !== 'yellow' && !tasks.some(task => task.is_active && task.audience.includes(tier))).map(tierName)
-      if (!await confirmAction(`Khi khảo sát có nhiệm vụ riêng, người tham gia chỉ thấy các nhiệm vụ riêng này.${others.length ? ` Người thuộc ${others.join(' và ')} sẽ chưa có nhiệm vụ nào cho đến khi bạn thêm cho họ.` : ''}${options.psqiHold ? ' Nhóm vàng của PSQI đang tắt vì ngưỡng chưa được xác nhận, nên các nhiệm vụ này chưa hiện cho ai.' : ''}`, 'Thêm nhiệm vụ nhóm vàng?', 'Thêm vào lịch', { destructive: false })) return
+      if (!await confirmAction('Người ở nhóm vàng của khảo sát này sẽ thấy các bản sao riêng thay cho bộ chung. Nhóm khác vẫn dùng bộ chung.', 'Thêm nhiệm vụ nhóm vàng?', 'Thêm vào lịch', { destructive: false })) return
       const restore = setButtonLoading(yellowButton, 'Đang thêm…')
       try { const result = await api('POST', `${url}/yellow`); toast(`Đã thêm ${result.added.length} nhiệm vụ vào lịch`); reload() } catch (error) { restore(); toast(error.message, 'error') }
     }

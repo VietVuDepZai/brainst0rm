@@ -1,7 +1,8 @@
 import { randomBytes } from 'node:crypto'
 import { ok } from '../config/supabase.js'
 import { HttpError } from '../middleware/auth.js'
-import { psqiStudy, psqiYellowAllowed } from './psqi-bands.js'
+import { currentZone, zoneDescriptions, ZONE_INSTRUMENTS } from './zones.js'
+import { FLOWS, SIGNAL_RULES, SLEEP_RULES, signalsEnabled, canStart, confirmHint, flowDate, pendingState, sleepRecord } from './task-flows.js'
 import { describeWorld, findWorldItem, isGuardianAwake, isMapOpen } from './world3d-content.js'
 import { SEED_TASKS } from './reward-seed-tasks.js'
 
@@ -199,6 +200,19 @@ export function taskPool(activeTasks, surveyId) {
   return own.length ? own : activeTasks.filter(task => !task.survey_id)
 }
 
+/** Vùng gộp PSQI + HCL-32: xét riêng từng nhóm. Nhiệm vụ riêng của khảo sát (mới đánh giá trước) thay bộ chung cho ĐÚNG
+ *  nhóm nó phục vụ; nhóm không có nhiệm vụ riêng vẫn dùng bộ chung (HCL-32 chỉ có bản sao vàng). */
+export function zonePool(activeTasks, surveyIds, tier) {
+  for (const surveyId of surveyIds) {
+    const own = activeTasks.filter(task => task.survey_id === surveyId && task.audience.includes(tier))
+    if (own.length) return own
+  }
+  return activeTasks.filter(task => !task.survey_id && task.audience.includes(tier))
+}
+
+/** Luồng hai bước của một nhiệm vụ (kể cả bản sao riêng của khảo sát), hoặc undefined. */
+export const flowOf = task => FLOWS[baseTaskCode(task.code)]
+
 /* ------------------------------------------------------------------ kiểm tra dữ liệu */
 const text = (value, label, max, { required = false } = {}) => {
   const out = String(value ?? '').trim()
@@ -300,7 +314,7 @@ function worldResult(result) {
 }
 
 /* ---------------------------------------------------------------------- service */
-export function createRewardService(db, { clock: now = () => new Date(), psqi = psqiStudy() } = {}) {
+export function createRewardService(db, { clock: now = () => new Date(), signals = SIGNAL_RULES } = {}) {
   const q = result => rewardResult(result)
   const allProfileRows = async (table, columns, mapResult = q, profileId) => {
     const rows = []
@@ -374,7 +388,12 @@ export function createRewardService(db, { clock: now = () => new Date(), psqi = 
   /** Nhóm của khảo sát theo mức điểm đang cấu hình; thiếu migration 008 hoặc chưa chia mức thì null. */
   async function surveyGroups(surveyId) {
     const read = await db.from('survey_tracking_configs').select('*').eq('survey_id', surveyId).maybeSingle()
-    return groupsForBands(q(read)?.bands)
+    const config = q(read)
+    if (ZONE_INSTRUMENTS.includes(config?.scoring?.instrument)) {          // PSQI, HCL-32: ba vùng gộp, không theo mức riêng
+      const text = zoneDescriptions()
+      return TIERS.map(tier => ({ tier, levels: [{ label: text[tier], scores: text[tier] }] }))
+    }
+    return groupsForBands(config?.bands)
   }
   async function assertAudience(surveyId, input) {
     if (!Array.isArray(input?.audience)) return                              // sửa trường khác (ví dụ ẩn/hiện) thì không xét
@@ -576,18 +595,31 @@ export function createRewardService(db, { clock: now = () => new Date(), psqi = 
   }
 
   /* ---- người tham gia */
+  /** Nhóm của hồ sơ. Đã làm PSQI/HCL-32: vùng gộp theo điểm (services/zones.js). Khảo sát khác: mức điểm của chính nó. */
   async function groupFor(profileId, settings) {
-    const sessions = q(await db.from('tracking_sessions').select('id,survey_id,band,band_thresholds,completed_at,scoring_snapshot')
-      .eq('profile_id', profileId).not('band', 'is', null).order('completed_at', { ascending: true }))
-    const group = currentGroup(sessions, settings.cycle_days)
-    if (!group) return null
-    const config = q(await db.from('survey_tracking_configs').select('rewards_enabled,bands,scoring').eq('survey_id', group.session.survey_id).maybeSingle())
-    // Nhóm vàng của PSQI chỉ bật khi ngưỡng ba mức đã được xác nhận (backend/config/psqi-bands.json) và phiên được chia đúng bằng chúng
-    const isPsqi = group.session.scoring_snapshot?.instrument === 'psqi' || config?.scoring?.instrument === 'psqi'
-    const held = isPsqi && group.tier === 'yellow' && !psqiYellowAllowed(group.session.band_thresholds, psqi)
+    const sessions = q(await db.from('tracking_sessions').select('id,survey_id,score,band,band_thresholds,completed_at,scoring_snapshot')
+      .eq('profile_id', profileId).order('completed_at', { ascending: true }))
+    if (!sessions.length) return null
+    const ids = [...new Set(sessions.map(session => session.survey_id).filter(Boolean))]
+    const configs = new Map()
+    for (const id of ids) configs.set(id, q(await db.from('survey_tracking_configs').select('rewards_enabled,bands,scoring').eq('survey_id', id).maybeSingle()))
+    const instrumentOf = session => session.scoring_snapshot?.instrument || configs.get(session.survey_id)?.scoring?.instrument
     // Kênh hỗ trợ do nhà nghiên cứu cấu hình (bắt buộc khi bật mức điểm); không bao giờ tự tạo thông tin liên hệ
-    return { tier: group.tier, enabled: config?.rewards_enabled === true && !held, surveyId: group.session.survey_id, startedAt: group.session.completed_at, support: config?.bands?.supportText || null }
+    const supportOf = surveyIds => surveyIds.map(id => configs.get(id)?.bands?.supportText).find(Boolean) || null
+
+    const zone = currentZone(sessions.map(session => ({ ...session, instrument: instrumentOf(session) })), settings.cycle_days)
+    if (zone) {
+      const surveys = [...new Set(zone.anchors.map(session => session.survey_id).filter(Boolean))]
+      const rewarded = surveys.filter(id => configs.get(id)?.rewards_enabled === true)
+      return { tier: zone.tier, zone: true, enabled: rewarded.length > 0, surveyId: rewarded[0] || surveys[0], surveys, startedAt: zone.startedAt, support: supportOf(surveys) }
+    }
+    const group = currentGroup(sessions.filter(session => session.band !== null && session.band !== undefined), settings.cycle_days)
+    if (!group) return null
+    const surveyId = group.session.survey_id
+    return { tier: group.tier, enabled: configs.get(surveyId)?.rewards_enabled === true, surveyId, surveys: [surveyId], startedAt: group.session.completed_at, support: supportOf([surveyId]) }
   }
+
+  const tasksFor = (active, group) => (group.zone ? zonePool(active, group.surveys, group.tier) : taskPool(active, group.surveyId)).filter(task => task.audience.includes(group.tier))
 
   async function totals(profileId, today) {
     const rows = q(await db.from('reward_completions').select('local_date,points').eq('profile_id', profileId))
@@ -596,7 +628,7 @@ export function createRewardService(db, { clock: now = () => new Date(), psqi = 
     return {
       balance: sum(rows),
       day: sum(rows.filter(row => row.local_date === today)),
-      week: sum(rows.filter(row => row.local_date >= week))
+      week: sum(rows.filter(row => row.local_date >= week && row.local_date <= shiftDate(week, 6)))
     }
   }
 
@@ -620,9 +652,9 @@ export function createRewardService(db, { clock: now = () => new Date(), psqi = 
     const sums = await totals(profileId, moment.date)
     const done = q(await db.from('reward_completions').select('task_id,slot').eq('profile_id', profileId).eq('local_date', moment.date))
     const programDayNow = programDay(group.startedAt, moment.date, settings.timezone)
-    const tasks = taskPool(await listTasks({ onlyActive: true }), group.surveyId).filter(task => task.audience.includes(group.tier) && inDays(task, programDayNow))
+    const tasks = tasksFor(await listTasks({ onlyActive: true }), group).filter(task => inDays(task, programDayNow))
     // Lượt đếm giờ đang dở: máy chủ là nguồn đúng, để mở lại trang (kể cả sau khung giờ) vẫn thấy nút Hoàn thành
-    const starts = tasks.some(task => task.completion_type === 'timer')
+    const starts = tasks.some(task => task.completion_type === 'timer' || flowOf(task))
       ? q(await db.from('reward_task_starts').select('task_id,started_at').eq('profile_id', profileId)) : []
     const runningSince = task => {
       const row = task.completion_type === 'timer' && starts.find(item => item.task_id === task.id)
@@ -633,6 +665,30 @@ export function createRewardService(db, { clock: now = () => new Date(), psqi = 
         : startedMoment.date === moment.date || now() - new Date(row.started_at) < 6 * 3600000
       return usable ? row.started_at : null
     }
+    // Việc hai bước tính theo "ngày của lượt" (có thể là tối hôm qua), nên đếm hoàn thành theo đúng ngày đó
+    const flowStates = new Map()
+    for (const task of tasks.filter(flowOf)) {
+      const flow = flowOf(task), row = starts.find(item => item.task_id === task.id), today = flowDate(flow, moment)
+      const startedMoment = row && localParts(new Date(row.started_at), settings.timezone)
+      let pending = row ? pendingState(flow, startedMoment, moment) : null
+      const past = today === moment.date ? done : q(await db.from('reward_completions').select('task_id').eq('profile_id', profileId).eq('task_id', task.id).eq('local_date', today))
+      const count = past.filter(item => item.task_id === task.id).length
+      if (pending === 'lapsed') pending = null
+      const completed = !pending && count >= task.times_per_day
+      const step = pending || (completed ? 'done' : canStart(flow, moment) ? 'start' : 'later')
+      flowStates.set(task.id, {
+        doneToday: count, completed, available: step === 'confirm' || step === 'start',
+        window: flow.startFrom ? { start: flow.startFrom, end: flow.startTo } : null,
+        flow: {
+          kind: flow.kind, step, hint: confirmHint(flow, pending ? startedMoment : null),
+          ...(step === 'confirm' && flowDate(flow, startedMoment) !== moment.date ? { earlier: true } : {}),          // Sao tính cho hôm qua
+          ...(pending ? { startedAt: row.started_at } : {}),
+          ...(flow.kind === 'sleep_log' ? { latency: Object.keys(SLEEP_RULES.latency) } : {}),
+          ...(signalsEnabled(signals) && flow.kind === 'quiet_night' ? { countReopens: { after: flow.startFrom, until: flow.nextDayFrom } } : {}),
+          ...(signalsEnabled(signals) && flow.kind === 'confirm_later' ? { timeChoice: true } : {})
+        }
+      })
+    }
     return {
       programDay: programDayNow,
       unit, enabled: true, group: { tier: group.tier, label: settings.group_labels[group.tier] },
@@ -642,6 +698,7 @@ export function createRewardService(db, { clock: now = () => new Date(), psqi = 
       week: { earned: sums.week, cap: settings.weekly_cap, remaining: Math.max(0, settings.weekly_cap - sums.week) },
       localDate: moment.date,
       tasks: tasks.map(task => {
+        if (flowStates.has(task.id)) return publicTask(task, flowStates.get(task.id))
         const count = done.filter(row => row.task_id === task.id).length
         const startedAt = count < task.times_per_day ? runningSince(task) : null
         return publicTask(task, { doneToday: count, completed: count >= task.times_per_day, available: count < task.times_per_day && (Boolean(startedAt) || inWindow(task, moment.minutes)), ...(startedAt ? { startedAt } : {}) })
@@ -693,8 +750,8 @@ export function createRewardService(db, { clock: now = () => new Date(), psqi = 
     const group = await groupFor(profileId, settings)
     if (!group?.enabled) throw new HttpError(403, 'Hệ thống nhiệm vụ chưa được bật cho hồ sơ này')
     const moment = localParts(now(), settings.timezone)
-    const task = taskPool(await listTasks({ onlyActive: true }), group.surveyId).find(item => item.code === String(code || ''))
-    if (!task || !task.audience.includes(group.tier)) throw new HttpError(404, 'Không tìm thấy nhiệm vụ')
+    const task = tasksFor(await listTasks({ onlyActive: true }), group).find(item => item.code === String(code || ''))
+    if (!task) throw new HttpError(404, 'Không tìm thấy nhiệm vụ')
     if (!inDays(task, programDay(group.startedAt, moment.date, settings.timezone))) throw new HttpError(409, 'Nhiệm vụ này không nằm trong lịch của ngày hôm nay')
     return { settings, group, task, moment }
   }
@@ -703,20 +760,41 @@ export function createRewardService(db, { clock: now = () => new Date(), psqi = 
     if (!inWindow(task, moment.minutes)) throw new HttpError(409, `Nhiệm vụ này chỉ làm được trong khung giờ ${task.window_start}–${task.window_end}`)
   }
 
+  const startRow = async (profileId, taskId) => q(await db.from('reward_task_starts').select('started_at').eq('profile_id', profileId).eq('task_id', taskId).maybeSingle())
+  async function saveStart(profileId, taskId, existing) {
+    const startedAt = now().toISOString()
+    if (existing) q(await db.from('reward_task_starts').update({ started_at: startedAt }).eq('profile_id', profileId).eq('task_id', taskId))
+    else q(await db.from('reward_task_starts').insert({ profile_id: profileId, task_id: taskId, started_at: startedAt }))
+    return startedAt
+  }
+
+  /** Bước 1 của việc hai bước. Lượt còn xác nhận được thì không ghi đè; giờ đi ngủ bấm lại trong cùng tối thì lấy lần sau. */
+  async function startFlow(profileId, task, flow, settings, moment) {
+    if (!canStart(flow, moment)) throw new HttpError(409, `Nhiệm vụ này bắt đầu được trong khung giờ ${flow.startFrom}–${flow.startTo}`)
+    const existing = await startRow(profileId, task.id), day = flowDate(flow, moment)
+    if (existing) {
+      const started = localParts(new Date(existing.started_at), settings.timezone), state = pendingState(flow, started, moment)
+      const sameDay = flowDate(flow, started) === day
+      if (state !== 'lapsed' && sameDay && flow.kind !== 'sleep_log') return { startedAt: existing.started_at }
+      if (state === 'confirm' && !sameDay) throw new HttpError(409, 'Bạn còn một lượt chờ xác nhận. Hãy xác nhận hoặc bỏ lượt đó trước.')
+    }
+    const done = q(await db.from('reward_completions').select('id').eq('profile_id', profileId).eq('task_id', task.id).eq('local_date', day))
+    if (done.length >= task.times_per_day) throw new HttpError(409, 'Bạn đã hoàn thành nhiệm vụ này cho hôm nay')
+    return { startedAt: await saveStart(profileId, task.id, existing) }
+  }
+
   async function start(profileId, code) {
-    const { task, moment } = await resolveTask(profileId, code)
+    const { settings, task, moment } = await resolveTask(profileId, code)
+    const flow = flowOf(task)
+    if (flow) return startFlow(profileId, task, flow, settings, moment)
     if (task.completion_type !== 'timer') throw new HttpError(400, 'Nhiệm vụ này không cần bắt đầu đếm giờ')
     assertWindow(task, moment)
-    const existing = q(await db.from('reward_task_starts').select('started_at').eq('profile_id', profileId).eq('task_id', task.id).maybeSingle())
-    const startedAt = now().toISOString()
-    if (existing) q(await db.from('reward_task_starts').update({ started_at: startedAt }).eq('profile_id', profileId).eq('task_id', task.id))
-    else q(await db.from('reward_task_starts').insert({ profile_id: profileId, task_id: task.id, started_at: startedAt }))
-    return { startedAt, minSeconds: task.min_seconds }
+    return { startedAt: await saveStart(profileId, task.id, await startRow(profileId, task.id)), minSeconds: task.min_seconds }
   }
 
   async function cancelStart(profileId, code) {
     const { task } = await resolveTask(profileId, code)
-    if (task.completion_type !== 'timer' || task.game !== 'breathing')
+    if (!flowOf(task) && (task.completion_type !== 'timer' || task.game !== 'breathing'))
       throw new HttpError(400, 'Chỉ có thể dừng bài thở theo cách này')
     q(await db.from('reward_task_starts').delete().eq('profile_id', profileId).eq('task_id', task.id))
     return { cancelled: true }
@@ -734,9 +812,37 @@ export function createRewardService(db, { clock: now = () => new Date(), psqi = 
 
   async function completeNow(profileId, code, body) {
     const { settings, group, task, moment } = await resolveTask(profileId, code)
-    if (task.completion_type !== 'timer') assertWindow(task, moment)
+    const flow = flowOf(task)
+    if (!flow && task.completion_type !== 'timer') assertWindow(task, moment)
     const meta = {}
-    if (task.completion_type === 'self_report') {
+    let day = moment.date
+    if (flow) {
+      const started = await startRow(profileId, task.id)
+      const startedMoment = started && localParts(new Date(started.started_at), settings.timezone)
+      const state = started && pendingState(flow, startedMoment, moment)
+      if (state !== 'confirm') {
+        const done = q(await db.from('reward_completions').select('id,slot,points').eq('profile_id', profileId).eq('task_id', task.id).eq('local_date', flowDate(flow, moment)))
+        if (!started && done.length) return { duplicate: true, points: done[0].points, task: { code: task.code, name: task.name }, unit: { name: settings.unit_name, icon: settings.unit_icon } }
+        if (state === 'waiting') throw new HttpError(409, `Chưa đến lúc xác nhận. ${confirmHint(flow, startedMoment)}`)
+        throw new HttpError(409, started ? 'Lượt này đã qua khung xác nhận. Bạn có thể bắt đầu lượt mới.' : 'Hãy bắt đầu nhiệm vụ trước khi xác nhận')
+      }
+      day = flowDate(flow, startedMoment)
+      meta.startedAt = new Date(started.started_at).toISOString()
+      if (flow.kind === 'confirm_later') {
+        if (!task.choices?.includes(body.choice)) throw new HttpError(400, 'Hãy chọn việc bạn đã làm')
+        meta.choice = body.choice
+        const dwell = Number(body.dwellMs)
+        if (signalsEnabled(signals) && Number.isFinite(dwell) && dwell >= 0 && dwell < signals.quickChoiceMs) meta.flags = ['quick_choice']
+      } else if (flow.kind === 'sleep_log') {
+        if (!Object.hasOwn(SLEEP_RULES.latency, body.latency)) throw new HttpError(400, 'Hãy chọn khoảng thời gian bạn mất để ngủ được')
+        Object.assign(meta, sleepRecord(started.started_at, now(), body.latency))
+        meta.choice = body.latency
+      } else {
+        if (body.confirmed !== true) throw new HttpError(400, 'Hãy xác nhận bạn đã thực hiện nhiệm vụ')
+        const reopens = Number(body.reopens)
+        if (signalsEnabled(signals) && Number.isInteger(reopens) && reopens >= 0) meta.reopens = Math.min(reopens, 999)
+      }
+    } else if (task.completion_type === 'self_report') {
       if (body.confirmed !== true) throw new HttpError(400, 'Hãy xác nhận bạn đã thực hiện nhiệm vụ')
     } else if (task.completion_type === 'timer') {
       const started = q(await db.from('reward_task_starts').select('started_at').eq('profile_id', profileId).eq('task_id', task.id).maybeSingle())
@@ -751,6 +857,9 @@ export function createRewardService(db, { clock: now = () => new Date(), psqi = 
         if (!task.choices?.includes(body.choice)) throw new HttpError(400, 'Lựa chọn không hợp lệ')
         meta.choice = body.choice
       }
+    } else if (task.completion_type === 'count_chars' && task.game === 'three_plans' && body.paper === true) {
+      if (body.taps !== 3) throw new HttpError(400, 'Hãy đánh dấu đủ ba việc đã ghi ra giấy')
+      meta.paper = true          // ghi ra giấy: không gõ gì, không có ký tự nào để đếm
     } else if (task.completion_type === 'count_chars') {
       const count = Number(body.count)
       if (!Number.isInteger(count) || count < task.min_count || count > MAX_COUNT) throw new HttpError(400, `Cần ít nhất ${task.min_count} ký tự`)
@@ -760,25 +869,26 @@ export function createRewardService(db, { clock: now = () => new Date(), psqi = 
       meta.choice = body.choice
     }
 
-    const todays = q(await db.from('reward_completions').select('id,slot,points').eq('profile_id', profileId).eq('task_id', task.id).eq('local_date', moment.date))
+    const todays = q(await db.from('reward_completions').select('id,slot,points').eq('profile_id', profileId).eq('task_id', task.id).eq('local_date', day))
     const respond = (row, duplicate) => ({ duplicate, points: row.points, task: { code: task.code, name: task.name }, unit: { name: settings.unit_name, icon: settings.unit_icon } })
     if (todays.length >= task.times_per_day) return respond(todays.sort((a, b) => b.slot - a.slot)[0], true)
 
-    const sums = await totals(profileId, moment.date)
+    const sums = await totals(profileId, day)
     const awarded = Math.max(0, Math.min(task.points, settings.daily_cap - sums.day, settings.weekly_cap - sums.week))
     const slot = todays.length + 1
     meta.survey = group.surveyId          // để thống kê nhiệm vụ theo khảo sát (services/task-stats.js)
+    if (group.zone) meta.surveys = group.surveys          // vùng gộp: lượt này thuộc cả hai khảo sát đã quyết định vùng
     const inserted = await db.from('reward_completions').insert({
-      profile_id: profileId, task_id: task.id, task_code: task.code, local_date: moment.date, slot, points: awarded, base_points: task.points,
+      profile_id: profileId, task_id: task.id, task_code: task.code, local_date: day, slot, points: awarded, base_points: task.points,
       group_tier: group.tier, meta, completed_at: now().toISOString()
     }).select('id,points').single()
     if (inserted.error?.code === '23505') {              // gửi song song: giữ bản đã ghi, không cộng lần hai
-      const existing = q(await db.from('reward_completions').select('id,points').eq('profile_id', profileId).eq('task_id', task.id).eq('local_date', moment.date).eq('slot', slot).maybeSingle())
+      const existing = q(await db.from('reward_completions').select('id,points').eq('profile_id', profileId).eq('task_id', task.id).eq('local_date', day).eq('slot', slot).maybeSingle())
       return respond(existing, true)
     }
     const row = q(inserted)
-    if (task.completion_type === 'timer') await db.from('reward_task_starts').delete().eq('profile_id', profileId).eq('task_id', task.id)
-    return { ...respond(row, false), capped: awarded < task.points, balance: sums.balance + awarded }
+    if (flow || task.completion_type === 'timer') await db.from('reward_task_starts').delete().eq('profile_id', profileId).eq('task_id', task.id)
+    return { ...respond(row, false), capped: awarded < task.points, ...(day !== moment.date ? { earlier: true } : {}), balance: sums.balance + awarded }
   }
 
   return {

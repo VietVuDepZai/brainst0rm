@@ -1,0 +1,28 @@
+{
+  "source": "Cach_tinh_diem_moi_va_giai_phap_moi.md",
+  "decidedBy": "Chủ dự án brainst0rm",
+  "decidedAt": "2026-12-27",
+  "zones": {
+    "psqiPoorFrom": 6,
+    "hclHighFrom": 14,
+    "note": "Xanh: không có nguy cơ. Vàng: đúng một trong hai (PSQI >= 6 hoặc HCL-32 >= 14), kể cả khi mới làm một bài. Đỏ: cả hai. PSQI <= 5 và HCL >= 14 xếp Vàng (chủ dự án chọn 2026-12-27)."
+  },
+  "flows": {
+    "note": "Nhiệm vụ hai bước. Các khung giờ là giá trị THỬ NGHIỆM trừ mốc 22:30 của R-02; người có thẩm quyền có thể đổi rồi khởi động lại server.",
+    "R-01": { "kind": "confirm_later", "startFrom": null, "startTo": null, "sameDayFrom": "18:00", "nextDayUntil": "12:00" },
+    "R-02": { "kind": "quiet_night", "startFrom": "22:30", "startTo": "23:59", "nextDayFrom": "04:00", "nextDayUntil": "12:00" },
+    "R-04": { "kind": "sleep_log", "startFrom": "19:00", "startTo": "04:59", "nextDayFrom": "04:00", "nextDayUntil": "14:00" }
+  },
+  "sleep": {
+    "latency": { "Dưới 15 phút": 8, "15–30 phút": 23, "30–60 phút": 45, "Hơn 60 phút": 75 },
+    "flagUnderMinutes": 120,
+    "flagOverMinutes": 720
+  },
+  "signals": {
+    "enabled": false,
+    "consentUpdatedBy": "",
+    "consentUpdatedAt": "",
+    "quickChoiceMs": 2000,
+    "howTo": "Đếm lượt mở lại app sau giờ chốt (R-02) và cờ chọn quá nhanh (R-01). Chỉ bật (enabled = true, kèm người và ngày) SAU KHI nội dung đồng ý đã nêu hai dữ liệu này và được duyệt; rồi khởi động lại server."
+  }
+}

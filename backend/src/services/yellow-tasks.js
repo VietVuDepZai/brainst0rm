@@ -1,6 +1,7 @@
 /* Kế hoạch cập nhật nhiệm vụ nhóm vàng và trần điểm ngày trên hệ thống đã nạp bản cũ. Hàm thuần để kiểm thử được;
    script scripts/apply-yellow-tasks.js thực hiện. Không bao giờ ghi đè nội dung quản trị viên đã sửa. */
 import { SEED_TASKS } from './reward-seed-tasks.js'
+import { PREVIOUS } from './scoring-update.js'
 
 /** Bản mẫu đầu (trước 2026-11-27). */
 export const OLD_YELLOW = Object.freeze({
@@ -18,8 +19,8 @@ const same = (row, reference) => Object.keys(reference).filter(key => (row[key] 
 /** Mọi bản mà chính dự án từng nạp: chỉ những dòng còn đúng một trong các bản này mới được thay. */
 function previousVersions(task) {
   const versions = [OLD_YELLOW[task.code]]
-  // bản nạp ngày 2026-11-27: Y-01 còn ghi 12h30–14h00 trong mô tả
-  if (task.code === 'Y-01') versions.push({ ...content(task), description: task.description.replace('11:00–14:00', '12h30–14h00') })
+  // Y-01: hai bản đã nạp ngày 2026-11-27 (khung 11:00–14:00; bản đầu còn ghi 12h30–14h00 trong mô tả)
+  if (PREVIOUS[task.code]) versions.push(PREVIOUS[task.code], { ...PREVIOUS[task.code], description: PREVIOUS[task.code].description.replace('11:00–14:00', '12h30–14h00') })
   return versions
 }
 

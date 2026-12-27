@@ -222,7 +222,7 @@
     const name = npc?.name || 'Làng nhỏ', points = result.points
     if (body) body.innerHTML = `<div class="gw-reward gw-gift">${npc ? `<span class="gw-npc-face" aria-hidden="true">${data().V.avatarSvg(npc.avatar, npc.name)}</span>` : ''}
       <h3>${esc(name)}${points > 0 ? ` tặng bạn ${points} ${esc(data().unit.name)}` : ' cảm ơn bạn'}</h3>
-      <p role="status">${points > 0 ? '“Cảm ơn bạn đã làm một việc nhỏ cho mình.”' : '“Hôm nay bạn đã nhận đủ Sao rồi. Việc bạn làm vẫn rất đáng quý.”'}</p></div>`
+      <p role="status">${points > 0 ? '“Cảm ơn bạn đã làm một việc nhỏ cho mình.”' : '“Việc bạn làm vẫn rất đáng quý.”'}</p>${window.RewardGames.capNote(result) ? `<p class="tk-hint">${esc(window.RewardGames.capNote(result))}</p>` : ''}</div>`
     const panel = $('#gw-panel')
     if (panel) panel.dataset.kind = 'gift'                  // điện thoại: hiện lại ô Sao để sao có chỗ bay về
     if (npc) { World3D.focusSpot(`npc:${npc.id}`); World3D.cheer(npc.id) }

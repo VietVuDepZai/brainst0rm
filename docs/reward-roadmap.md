@@ -19,6 +19,7 @@ Tách ra từ `CLAUDE.md` (nguyên tắc bất biến §2 và quy ước làm vi
 | Game 3D voxel (`docs/world3d-plan.md`) | Giai đoạn 0–5 xong ở code/test/Firefox; học sinh tự chọn 2D hoặc 3D (beta), sưu tầm mặc định tắt; chờ chạy migration 023, thử trên máy và điện thoại thật, duyệt ngưỡng/nội dung |
 | Làng 3D có cốt truyện (`docs/world3d-story-plan.md`) | Giai đoạn A–E xong ở code/test/Chrome headless trên DB giả; chờ khởi động lại server, chạy thử trên máy và điện thoại thật, duyệt lời dẫn và tên nơi sở hữu (nội dung thử nghiệm) |
 | Nhiệm vụ thật trong làng 3D, trời theo giờ Việt Nam | Xong ở code/test/Chrome headless (chỉ giao diện); chờ chủ dự án duyệt cách đặt việc vào nơi; chưa thử Power Nap giữa trưa trên trình duyệt và máy thật |
+| Vùng PSQI + HCL-32, nhiệm vụ Đỏ hai bước (2026-12-27) | Xong ở code/test/Chrome headless. Trên DB thật mới đổi khung Y-01; R-01…R-05 **chờ đưa code mới lên Vercel** rồi chạy `apply-scoring-2026-12.js --apply`. Tín hiệu giám sát đang tắt |
 | Bật trên hệ thống thật (2026-11-29) | Trần 85, thế giới 3D, nhiệm vụ vàng chung, ngưỡng PSQI 5/10 (chờ khởi động lại server): xong. HCL-32 chờ chủ dự án nhập nội dung đồng ý và kênh hỗ trợ |
 
 Migration `006`–`009` chưa xác nhận đã chạy trên Supabase thật (006 nhiều khả năng đã chạy); người dùng báo đã chạy `010`. Migration `011` cần chạy thủ công. Không tự chạy migration lên DB thật.
@@ -51,6 +52,7 @@ API hiện có:
 | Đơn vị điểm | Hiển thị **Sao ⭐**; mã nội bộ `TVT`; tên/biểu tượng đổi được trong admin, không ảnh hưởng lịch sử |
 | Trần điểm | **85/ngày** (chủ dự án, 2026-11-27, thay mức 50 trong `answer.md`; bằng tổng 5 việc vàng), **250/tuần** (giữ nguyên, nên làm đủ mỗi ngày sẽ chạm trần tuần ở ngày thứ 3), cấu hình trong admin; mỗi nhiệm vụ 1 lần/ngày (trừ khi `times_per_day` khác); vượt trần vẫn ghi nhận hoàn thành với 0 điểm |
 | Múi giờ, chuỗi | `Asia/Ho_Chi_Minh`, ngày mới 00:00, cuối tuần/ngày lễ như ngày thường, có Thẻ nghỉ do học sinh tự dùng, không xóa tiến trình khi gián đoạn |
+| Vùng (2026-12-27) | PSQI ≥ 6 và HCL-32 ≥ 14 là hai nguy cơ: 0 Xanh, 1 Vàng, 2 Đỏ; thiếu một bài thì xếp theo bài đã làm (`config/intervention.json`, `services/zones.js`). Thay cách lấy nhóm từ mức điểm của từng khảo sát PSQI/HCL-32 |
 | Nhóm | Dựa trên kết quả đánh giá, **giữ cố định một chu kỳ** (mặc định 14 ngày, `reward_settings.cycle_days`), chỉ đổi khi có kỳ đánh giá lại hợp lệ; mỗi lần đánh giá là một phiên riêng |
 | Xác minh | Tự báo cáo được chấp nhận; xác minh tối thiểu: đếm giờ phía máy chủ, mốc thời gian/khung giờ, đếm ký tự ở trình duyệt; y-03, y-04 tự báo cáo; R-01 chỉ ghi loại hành động |
 | Nhiệm vụ | Data-driven, thêm/sửa/ẩn/thay trong admin; bộ mẫu đánh dấu **tạm** (`is_placeholder`); không tự biến thành nội dung chính thức |
