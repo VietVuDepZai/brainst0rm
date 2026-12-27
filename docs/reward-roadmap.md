@@ -19,7 +19,7 @@ Tách ra từ `CLAUDE.md` (nguyên tắc bất biến §2 và quy ước làm vi
 | Game 3D voxel (`docs/world3d-plan.md`) | Giai đoạn 0–5 xong ở code/test/Firefox; học sinh tự chọn 2D hoặc 3D (beta), sưu tầm mặc định tắt; chờ chạy migration 023, thử trên máy và điện thoại thật, duyệt ngưỡng/nội dung |
 | Làng 3D có cốt truyện (`docs/world3d-story-plan.md`) | Giai đoạn A–E xong ở code/test/Chrome headless trên DB giả; chờ khởi động lại server, chạy thử trên máy và điện thoại thật, duyệt lời dẫn và tên nơi sở hữu (nội dung thử nghiệm) |
 | Nhiệm vụ thật trong làng 3D, trời theo giờ Việt Nam | Xong ở code/test/Chrome headless (chỉ giao diện); chờ chủ dự án duyệt cách đặt việc vào nơi; chưa thử Power Nap giữa trưa trên trình duyệt và máy thật |
-| Vùng PSQI + HCL-32, nhiệm vụ Đỏ hai bước (2026-12-27) | Xong ở code/test/Chrome headless. Trên DB thật mới đổi khung Y-01; R-01…R-05 **chờ đưa code mới lên Vercel** rồi chạy `apply-scoring-2026-12.js --apply`. Tín hiệu giám sát đang tắt |
+| Vùng PSQI + HCL-32, nhiệm vụ Đỏ hai bước (2026-12-27) | Xong ở code/test/Chrome headless. Đã phát hành lên Vercel (`8a0fa5f`) và ghi Y-01, R-01…R-05 vào DB thật. Tín hiệu giám sát đang tắt; chưa thử trên điện thoại thật |
 | Bật trên hệ thống thật (2026-11-29) | Trần 85, thế giới 3D, nhiệm vụ vàng chung, ngưỡng PSQI 5/10 (chờ khởi động lại server): xong. HCL-32 chờ chủ dự án nhập nội dung đồng ý và kênh hỗ trợ |
 
 Migration `006`–`009` chưa xác nhận đã chạy trên Supabase thật (006 nhiều khả năng đã chạy); người dùng báo đã chạy `010`. Migration `011` cần chạy thủ công. Không tự chạy migration lên DB thật.

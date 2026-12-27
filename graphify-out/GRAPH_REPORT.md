@@ -1,7 +1,7 @@
 # Graph Report - lumen-survey-fullstack  (2026-12-27)
 
 ## Corpus Check
-- 146 files · ~194,735 words
+- 146 files · ~194,819 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 4 file(s) not represented in the graph (top: (none) 3, .example 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a06d141c`
+- Built from commit: `8a0fa5fe`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -87,16 +87,16 @@
 10. `adminView()` - 27 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Ba kiểu nhân vật + đổi thú cưng nhanh hơn (2026-11-22, theo newtask.md)` --references--> `normalizeAvatar()`  [INFERRED]
-  docs/implementation-log.md → backend/src/services/reward.js
-- `Mini-game "Làng nhỏ" - đã làm` --references--> `village()`  [INFERRED]
-  docs/implementation-log.md → backend/src/services/reward.js
 - `Tài khoản học sinh (migration 019) - đã làm, chờ chạy migration` --references--> `mintCredential()`  [INFERRED]
   docs/implementation-log.md → backend/src/services/tracking.js
+- `Mini-game "Làng nhỏ" - đã làm` --references--> `village()`  [INFERRED]
+  docs/implementation-log.md → backend/src/services/reward.js
 - `Giao diện nhiệm vụ theo kiểu + câu hỏi giờ trong ngày + tải ảnh (2026-11-22)` --references--> `textareaField()`  [INFERRED]
   docs/implementation-log.md → frontend/js/components.js
 - `UI/UX tổng thể + cảnh báo tốc độ + màn hình kết quả + nút nhiệm vụ (2026-11-22)` --references--> `surveyView()`  [INFERRED]
   docs/implementation-log.md → frontend/js/app.js
+- `Ba kiểu nhân vật + đổi thú cưng nhanh hơn (2026-11-22, theo newtask.md)` --references--> `normalizeAvatar()`  [INFERRED]
+  docs/implementation-log.md → backend/src/services/reward.js
 
 ## Import Cycles
 - None detected.
@@ -330,16 +330,16 @@ Nodes (10): 10. Still needing an authorised person, 1. Context, 2. What exists a
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Nhật ký triển khai` connect `Nhật ký triển khai` to `Frontend App SPA`, `reward.js`, `world3d/index.js`?**
-  _High betweenness centrality (0.210) - this node is a cross-community bridge._
+- **Why does `HttpError` connect `HttpError` to `createTrackingService`, `reward.js`, `controllers/tracking.js`, `exports.js`, `analytics.js`, `tracking-scoring.js`, `ok`, `Nhật ký triển khai`, `tracking-accounts.test.js`, `1. Trạng thái hiện tại`, `reward.test.js`, `middleware/auth.js`, `tracking-pure.test.js`, `addYellowSurveyTasks`, `survey-templates.js`, `supabase`, `useRestCard`, `zones.test.js`, `createSurveyVotesService`, `tracking-schedule.js`, `createRewardService`, `assessmentDetail`?**
+  _High betweenness centrality (0.176) - this node is a cross-community bridge._
 - **Are the 23 inferred relationships involving `createRewardService()` (e.g. with `addYellowSurveyTasks()` and `cancelStart()`) actually correct?**
   _`createRewardService()` has 23 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `Activity log (logActivity never throws)`, `Default survey by admin vote (migration 020)`, `Hero SVG illustration scene` to the rest of the system?**
   _31 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `createEngine` be split into smaller, more focused modules?**
   _Cohesion score 0.1106612685560054 - nodes in this community are weakly interconnected._
-- **Why does `HttpError` connect `HttpError` to `createTrackingService`, `reward.js`, `controllers/tracking.js`, `exports.js`, `analytics.js`, `tracking-scoring.js`, `ok`, `Nhật ký triển khai`, `tracking-accounts.test.js`, `1. Trạng thái hiện tại`, `reward.test.js`, `middleware/auth.js`, `tracking-pure.test.js`, `addYellowSurveyTasks`, `survey-templates.js`, `supabase`, `useRestCard`, `zones.test.js`, `createSurveyVotesService`, `tracking-schedule.js`, `createRewardService`, `assessmentDetail`?**
-  _High betweenness centrality (0.147) - this node is a cross-community bridge._
+- **Why does `Nhật ký triển khai` connect `Nhật ký triển khai` to `Frontend App SPA`, `reward.js`, `world3d/index.js`?**
+  _High betweenness centrality (0.174) - this node is a cross-community bridge._
 - **Are the 21 inferred relationships involving `createTrackingService()` (e.g. with `assessmentDetail()` and `attachForSubmit()`) actually correct?**
   _`createTrackingService()` has 21 INFERRED edges - model-reasoned connections that need verification._
 - **Should `Frontend App SPA` be split into smaller, more focused modules?**
